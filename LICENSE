@@ -1,48 +1,19 @@
-Copyright (c) 2026 Lucia Capurri. All rights reserved.
+Copyright (c) 2026 Lucia Capurri.
 
-===============================================================================
-1. .github/ DIRECTORY LICENSE (BSD 3-Clause)
-===============================================================================
+This repository is dual-licensed depending on the directory:
 
-All files located inside the `.github/` directory are released under the 
-BSD 3-Clause License:
+1. CODE AND FILES IN THE `.github/` DIRECTORY:
+Released under the BSD 3-Clause License. See `.github/LICENSE` for terms.
 
-Redistribution and use in source and binary forms, with or without 
-modification, are permitted provided that the following conditions are met:
+2. ALL OTHER CODE AND MATERIALS IN THIS REPOSITORY:
+Permission is hereby granted to inspect, run, and test this software solely 
+for educational, evaluation, or non-commercial testing purposes.
 
-1. Redistributions of source code must retain the above copyright notice, 
-   this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright notice, 
-   this list of conditions and the following disclaimer in the documentation 
-   and/or other materials provided with the distribution.
-3. Neither the name of the copyright holder nor the names of its contributors 
-   may be used to endorse or promote products derived from this software 
-   without specific prior written permission.
+CONDITIONS & RESTRICTIONS:
+- Commercial use, redistribution, sublicensing, or production deployment 
+  is strictly prohibited without prior written permission from the copyright holder.
+- The copyright notice and this permission notice must be included in all copies.
 
-===============================================================================
-2. REST OF THE REPOSITORY LICENSE (Restricted Use)
-===============================================================================
-
-Except for the `.github/` directory governed by Section 1 above, all other 
-source code and files in this repository are subject to the following terms:
-
-Permission is hereby granted to any person obtaining a copy of this source code 
-to inspect, run, and test the software solely for educational, evaluation, 
-or non-commercial testing purposes.
-
-The above permission is subject to the following conditions:
-
-1. Commercial use, redistribution, sublicensing, or deployment in a production 
-   environment is strictly prohibited without explicit written permission 
-   from the copyright holder.
-2. The above copyright notice and this permission notice shall be included 
-   in all copies or substantial portions of the source code.
-
-===============================================================================
-
-THE SOURCE CODE AND CONFIGURATION FILES ARE PROVIDED BY THE COPYRIGHT HOLDERS 
-AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT 
-NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A 
-PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR 
-CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, 
-OR CONSEQUENTIAL DAMAGES.
+DISCLAIMER:
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. 
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY.
