@@ -1,0 +1,47 @@
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo title, description, og_image %}
+
+  <link rel="stylesheet" href="/assets/main.css?v={{ site.version }}">
+  {% if layout == 'book' %}
+  <link rel="stylesheet" href="/assets/book.css?v={{ site.version }}">
+  {% endif %}
+  {% for css in extra_css %}
+  <link rel="stylesheet" href="{{ '/assets/' | append: css }}?v={{ site.version }}">
+  {% endfor %}
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icons/pwa-180.png">
+  <meta name="theme-color" content="#f06e00">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        registrations.forEach(reg => reg.unregister());
+      }).then(() => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
+  </script>
+</head>
+
+
+<footer class="minimal-footer">
+  <div class="m-footer-inner">
+    <div class="m-footer-flex">
+      <p class="footer-attribution">
+        © 2026 Germano Capurri - Tutti i diritti riservati<br>
+        Powered by <a href="https://github.com/luciaduck/" rel="nofollow">luciaduck</a><br>
+        <a href="/about">About</a> &middot;
+        <a href="/about/scrivimi">Contatti</a> &middot;
+        <a href="/privacy">Privacy</a><br>
+        <a href="/credits">Credits</a> &middot; 
+        <a href="/accessibility">Accessibilità</a> &middot; 
+        <a href="/sitemap">Mappa del sito</a>
+        </p>
+    </div>
+  </div>
+</footer>

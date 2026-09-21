@@ -1,0 +1,121 @@
+.note {
+  display: none;
+}
+
+/* =========================================
+   1. NOTIFICATION BUTTON (End of paragraph)
+   ========================================= */
+.note-notification-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.65rem;
+  background-color: #C0521E;
+  border: 1px solid #C0521E;
+  border-radius: 9999px;
+  color: #F0E5DE;
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  vertical-align: middle;
+}
+
+/* Hover, Focus and Active states */
+.note-notification-btn:hover,
+.note-notification-btn:focus-visible,
+.note-notification-btn:active {
+  background-color: #1B3B2B;
+  border-color: #0F1813;
+  color: #F0E5DE;
+}
+
+.note-notification-btn:focus-visible {
+  outline: 2px solid #1B3B2B;
+  outline-offset: 2px;
+}
+
+.notification-icon {
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+/* Badge numbers unified on the main button background */
+.notification-badge {
+  font-weight: 700;
+  font-size: 0.9em;
+  line-height: 1;
+  background: none;
+  padding: 0;
+}
+
+/* =========================================
+   2. NATIVE POPOVER OVERLAY
+   ========================================= */
+.note-dialog {
+  max-width: 450px;
+  width: 90vw;
+  max-height: 60vh;
+  padding: 1.25rem;
+  background-color: #0F1813;
+  border: 1px solid #1B3B2B;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  color: #F0E5DE;
+  overflow-y: auto;
+}
+
+.note-dialog::backdrop {
+  background-color: rgba(15, 24, 19, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.popover-header {
+  color: #F06E00;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #1B3B2B;
+}
+
+/* =========================================
+   3. NOTE CONTENT (Card style)
+   ========================================= */
+.note-item {
+  background-color: #F0E5DE;
+  color: #0F1813;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.note-item:last-child {
+  margin-bottom: 0;
+}
+
+.note-header {
+  color: #1B3B2B; /* Verde scuro della palette: APCA Lc ~ 82 su #F0E5DE */
+  font-size: 0.85em;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Quoted context separated from note text by a dashed line */
+.note-context {
+  font-size: 0.9em;
+  color: #1B3B2B; /* Verde scuro della palette */
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px dashed #C0521E;
+}
+
+.note-text {
+  font-size: 0.95em;
+  color: #0F1813; /* Nero/verde profondo per massimo contrasto APCA Lc ~ 96 */
+  line-height: 1.5;
+}

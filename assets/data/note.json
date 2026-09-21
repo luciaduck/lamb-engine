@@ -1,0 +1,7 @@
+{
+  "fallbackContext": "Riferimento al paragrafo",
+  "noteLabel": "Nota",
+  "refersTo": "Riferito a:",
+  "popoverTitle": "Note del paragrafo",
+  "ariaLabel": "{count} note per questo paragrafo"
+}
