@@ -1,0 +1,53 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  repository_dispatch:
+    types:
+      - client_content_update
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout del codice sorgente (repo pubblico)
+      - name: Checkout Public Engine
+        uses: actions/checkout@v4
+
+      # 2. Configurazione della chiave SSH per accedere al repo privato
+      - name: Setup SSH Agent for Client Repo
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-key: ${{ secrets.CLIENT_REPO_SSH_KEY }}
+
+      # 3. Clone dei contenuti del cliente nella cartella ./c
+      - name: Clone Client Repository into ./c
+        run: |
+          git clone git@github.com:NOME_UTENTE_CLIENTE/REPO_PRIVATO_CLIENTE.git c
+
+      # 4. Download dell'SSG (Gondola) da GitHub Releases o build
+      - name: Install Gondola SSG
+        run: |
+          # Esempio: download del binario compilato dalla release del tuo altro repo
+          curl -sSL https://github.com/TUO_USERNAME/gondola/releases/latest/download/gondola-linux-amd64 -o /usr/local/bin/gondola
+          chmod +x /usr/local/bin/gondola
+
+      # 5. Preparazione configurazione ed esecuzione Build
+      - name: Run Gondola Build
+        run: |
+          # Copia i file di configurazione da .github/gondola/ alla root per la build
+          cp .github/gondola/alias.squero ./alias.squero
+          cp .github/gondola/gondola.yaml ./gondola.yaml
+          
+          # Esegue la build (modifica il comando in base ai flag reali di Gondola)
+          gondola build
+
+      # 6. Deploy dei file statici generati
+      - name: Deploy Site
+        run: |
+          echo "Inserisci qui lo step di deploy (es. rsync su server, gh-pages, S3, ecc.)"
+          # Esempio per rsync:
+          # rsync -avz public/ utente@server:/var/www/sito/
