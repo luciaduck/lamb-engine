@@ -82,18 +82,25 @@ SANDOLO demo `assets/styles/style.scss` was removed: nothing linked it, and
 
 ## Open points
 
-- Content and engine: `README` says the content lives in a separate private
-  repository (Lucia's checkout links it as `local-content-lamb`), and
-  `.github/workflows/deploy.yaml` clones it into `./c`. For now (decided
-  2026-12-09) everything, content included, stays in this repository with
-  `content: .`; the split comes later.
+- Content and engine (decided 2026-12-09): the pages live in the private
+  repository `lamboston/nelfierosguardodellatigre`, in its `c/` directory
+  (directories of Markdown files). The deployment copies them into the project
+  root, which stays the content directory (`content: .`). The home page,
+  templates, styles and assets stay here. See "Deployment" in
+  `.claude/CLAUDE.md`.
+- Deployment (written 2026-12-09, not run yet): the content repository relays
+  `c/` to the branch `content` of the private `luciaduck/tigersend` (its owner
+  does not use GitHub, and Lucia can add only secrets there, not deploy keys);
+  `.github/workflows/deploy.yaml` builds here and publishes `_site/` on
+  tigersend's `main`. The copyrighted content never enters this repository.
+  Setup steps still to do, in order: `_DEPLOY-SETUP.md`. Connecting Cloudflare
+  Pages comes later.
+- Local builds with the real content: postponed (decided 2026-12-09). The
+  copy script can be reused, but the copied directories would then sit
+  untracked in the checkout.
 - `local-content-lamb` makes `gondola ride` fail in Lucia's checkout, because
-  Gondola refuses symbolic links in the content tree. `.claude/CLAUDE.md` says how to
-  build meanwhile. The content split above will decide where the link goes.
-- `.github/workflows/deploy.yaml` comes from an older site and fails: it has
-  placeholder repository names, downloads a Gondola binary that is not
-  released, runs `gondola build` (the command is `gondola ride`) and copies
-  from a `.github/gondola/` that does not exist. Deployment is not set up.
+  Gondola refuses symbolic links in the content tree. `.claude/CLAUDE.md` says
+  how to build meanwhile. It goes away with the local builds above.
 - `README` describes the repository as public; it is private for now.
 - Palette: the real lamboston colors replace the placeholder hex values in
   `_variables.scss`, including `--tiger-display`.

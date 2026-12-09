@@ -1,53 +1,109 @@
-name: Build and Deploy
+name: Build and deploy
+
+# Builds the site and publishes _site/ alone on the branch "main" of the
+# private repository luciaduck/tigersend, for Cloudflare Pages to serve.
+# The content comes from the branch "content" of tigersend, where the content
+# repository sends it (.github/content-repo/send-content.yaml). It is copied
+# only on this throwaway machine and never committed to this repository.
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  # Sent by the content repository after it updates the branch "content";
+  # the file that sends it is .github/content-repo/send-content.yaml.
   repository_dispatch:
-    types:
-      - client_content_update
+    types: [content-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time: a newer run waits for the current one to finish,
+# so the last content is always the one published.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
-
+    env:
+      # v0.4.1 or newer: up to v0.4.0, passthrough: [assets/] copied the .scss
+      # files raw instead of compiling them.
+      GONDOLA_VERSION: v0.4.1
+      # Not npm's sass: it has no --embedded mode, which Gondola needs.
+      SASS_VERSION: 1.106.1
+      SASS_SHA256_LINUX: ad99cccb90de4ad2926e03e32d819c83baf32c3dbff56da92df0eed10e604d60
+      SITE_REPOSITORY: luciaduck/tigersend
+      SITE_BRANCH: main
+      CONTENT_BRANCH: content
     steps:
-      # 1. Checkout del codice sorgente (repo pubblico)
-      - name: Checkout Public Engine
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # 2. Configurazione della chiave SSH per accedere al repo privato
-      - name: Setup SSH Agent for Client Repo
-        uses: webfactory/ssh-agent@v0.9.0
+      # The directory starts with "_", so Gondola never reads it.
+      - name: Check out the content
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ssh-key: ${{ secrets.CLIENT_REPO_SSH_KEY }}
+          repository: ${{ env.SITE_REPOSITORY }}
+          ref: ${{ env.CONTENT_BRANCH }}
+          ssh-key: ${{ secrets.TIGERSEND_DEPLOY_KEY }}
+          persist-credentials: false
+          sparse-checkout: c
+          path: _content-repo
 
-      # 3. Clone dei contenuti del cliente nella cartella ./c
-      - name: Clone Client Repository into ./c
+      - name: Copy the content into the project root
         run: |
-          git clone git@github.com:NOME_UTENTE_CLIENTE/REPO_PRIVATO_CLIENTE.git c
+          bash .github/scripts/copy-content.sh _content-repo/c
+          echo "CONTENT_SHA=$(git -C _content-repo rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      # 4. Download dell'SSG (Gondola) da GitHub Releases o build
-      - name: Install Gondola SSG
-        run: |
-          # Esempio: download del binario compilato dalla release del tuo altro repo
-          curl -sSL https://github.com/TUO_USERNAME/gondola/releases/latest/download/gondola-linux-amd64 -o /usr/local/bin/gondola
-          chmod +x /usr/local/bin/gondola
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+          cache: false # this repository has no go.sum to key a cache on
 
-      # 5. Preparazione configurazione ed esecuzione Build
-      - name: Run Gondola Build
+      # There is no Gondola release binary yet, so it is built from source.
+      - name: Install Gondola
         run: |
-          # Copia i file di configurazione da .github/gondola/ alla root per la build
-          cp .github/gondola/alias.squero ./alias.squero
-          cp .github/gondola/gondola.yaml ./gondola.yaml
-          
-          # Esegue la build (modifica il comando in base ai flag reali di Gondola)
-          gondola build
+          go install "github.com/luciaduck/gondola/cmd/gondola@${GONDOLA_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      # 6. Deploy dei file statici generati
-      - name: Deploy Site
+      - name: Install Dart Sass
         run: |
-          echo "Inserisci qui lo step di deploy (es. rsync su server, gh-pages, S3, ecc.)"
-          # Esempio per rsync:
-          # rsync -avz public/ utente@server:/var/www/sito/
+          archive="dart-sass-${SASS_VERSION}-linux-x64.tar.gz"
+          curl --fail --silent --show-error --location \
+            --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}/${archive}"
+          echo "${SASS_SHA256_LINUX}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar --extract --gzip --file "$RUNNER_TEMP/$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/dart-sass" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: |
+          gondola --version
+          sass --version
+          gondola ride
+
+      # The branch holds one commit, the latest build, replaced on every run:
+      # the history of the site lives here and in the content repository.
+      # This repository's own token cannot push to another repository, so the
+      # push uses a deploy key with write access to that one repository.
+      - name: Publish _site to the site repository
+        working-directory: _site
+        env:
+          TIGERSEND_DEPLOY_KEY: ${{ secrets.TIGERSEND_DEPLOY_KEY }}
+        run: |
+          ssh_dir="$RUNNER_TEMP/site-repo-ssh"
+          mkdir -m 700 "$ssh_dir"
+          install -m 600 /dev/null "$ssh_dir/deploy_key"
+          printf '%s\n' "$TIGERSEND_DEPLOY_KEY" > "$ssh_dir/deploy_key"
+          # GitHub's host keys, read over HTTPS, so ssh can check whom it talks to.
+          curl --fail --silent --show-error https://api.github.com/meta \
+            | jq --raw-output '.ssh_keys[] | "github.com " + .' > "$ssh_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh_dir/known_hosts -o StrictHostKeyChecking=yes"
+
+          git init --quiet --initial-branch "$SITE_BRANCH"
+          git add --all
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet --message "Build of lamb-engine ${GITHUB_SHA::7} with content ${CONTENT_SHA::7}"
+          git push --force --quiet "git@github.com:${SITE_REPOSITORY}.git" "HEAD:${SITE_BRANCH}"

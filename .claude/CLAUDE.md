@@ -62,6 +62,41 @@ cd "$TMPDIR/lamb-build" && gondola ride
 
 A fresh clone has no link and builds in place.
 
+## Deployment
+
+The build runs here. `.github/workflows/deploy.yaml` runs on every push to
+`main`, when the content repository asks for it, and by hand ("Run workflow").
+The private repository `luciaduck/tigersend` has two branches: `content` (a
+copy of the content) and `main` (the built site, for Cloudflare Pages).
+
+1. The content repository (`lamboston/nelfierosguardodellatigre`) cannot hold
+   deploy keys, only secrets. So its workflow, kept here as
+   `.github/content-repo/send-content.yaml` (not run here), copies its `c/` to
+   tigersend's branch `content` and then asks this repository to build.
+2. `deploy.yaml` checks out tigersend's `content` into `_content-repo/`, and
+   `.github/scripts/copy-content.sh` copies everything inside its `c/` into
+   the project root, which is Gondola's content directory: `c/racconti/x.md`
+   becomes `/racconti/x.html`. The script stops, copying nothing, if a name in
+   `c/` already exists here (such as `assets` or `index.html`).
+3. It installs Gondola (from source, pinned in `GONDOLA_VERSION`) and Dart Sass
+   (pinned, checksum-checked), and runs `gondola ride`.
+4. It force-pushes `_site/` alone, as a single commit, to tigersend's `main`.
+
+Both workflows use one deploy key of tigersend, with write access (secret
+`TIGERSEND_DEPLOY_KEY` in both repositories); the content repository also has
+`LAMB_DISPATCH_TOKEN` to start the build. Setup steps: `_DEPLOY-SETUP.md`.
+
+The content is copied only on GitHub's throwaway build machine: it is never
+committed to this repository, whose license does not cover it (the texts
+belong to their author). Never add files from `c/` here.
+
+The root is the content directory on purpose: Gondola compiles Sass entry
+points only inside the content directory, so with the content in a
+subdirectory the stylesheets in `assets/styles/` would be dropped without an
+error (a known Gondola bug).
+
+Pages from `c/` get the default layout `free` unless they set `layout`.
+
 ## Gondola in short
 
 ### What becomes a page
