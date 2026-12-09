@@ -1,0 +1,33 @@
+config:
+  site-name: "Il mondo di lamboston"
+  version: "0.1.0"
+  canonical-url: "https://www.lamboston.com/"
+  description: ""
+  sass: true
+  fenced-blocks: true
+  markdown: true
+  plugin: []
+  engine: jet
+  sitemap: false
+  robots-agent: "*"
+  date-format: "2006-01-02"
+  port: 1094
+
+input:
+  content: .
+  templates: _components/includes
+  data: _data
+  partials: _components/sass
+
+output:
+  routing: file
+  directory: _site
+  passthrough:
+    - assets/
+
+default:
+  layout: free
+  title: ""
+  author: ""
+  date: ""
+  permalink: path

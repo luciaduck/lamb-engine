@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lamboston — anteprima layout</title>
+<style>
+  /* ─── rough palette, NOT final — real theming lives in the Sass partials ─── */
+  :root {
+    --tigers-end:    #0F1813;
+    --green-dark:    #1B3B2B;
+    --content-bg:    #F0E5DE;
+    --text-color:    #1C1E1B;
+    --btn-color:     #C0521E;
+    --tiger-display: #F06E00;
+    --ivory:         #F6EFE8;
+
+    --compact-h: 60px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Nunito Sans', system-ui, sans-serif;
+    color: var(--text-color);
+    background: var(--content-bg);
+    line-height: 1.55;
+  }
+
+  h1, h2 { font-family: 'Nunito', system-ui, sans-serif; color: var(--green-dark); }
+
+  a { color: var(--btn-color); }
+  a:hover, a:active { color: var(--green-dark); }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--btn-color);
+    outline-offset: 2px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 0;
+    z-index: 2000;
+    padding: 12px 20px;
+    background: var(--tigers-end);
+    color: var(--ivory);
+  }
+  .skip-link:focus { top: 0; }
+
+  /* ─── header: hero row (text + icon) then nav, both always visible until scrolled ─── */
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--tigers-end);
+    color: var(--ivory);
+  }
+
+  .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  /* compact bar: hidden until collapsed */
+  .compact-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--compact-h);
+  }
+  .brand {
+    text-decoration: none;
+    color: var(--ivory);
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
+  .brand:hover, .brand:active { color: var(--tiger-display); }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 1.5px solid var(--ivory);
+    border-radius: 10px;
+    color: var(--ivory);
+    cursor: pointer;
+  }
+  .nav-toggle-icon,
+  .nav-toggle-icon::before,
+  .nav-toggle-icon::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+  .nav-toggle-icon { position: relative; }
+  .nav-toggle-icon::before,
+  .nav-toggle-icon::after { content: ""; position: absolute; left: 0; }
+  .nav-toggle-icon::before { top: -6px; }
+  .nav-toggle-icon::after { top: 6px; }
+
+  /* hero row: name+tagline on one side, tigrottone icon on the other */
+  .hero-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 5vw, 3rem) 0;
+  }
+  .hero-icon-link { display: block; line-height: 0; }
+  .hero-icon {
+    width: clamp(72px, 14vw, 112px);
+    height: clamp(72px, 14vw, 112px);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--green-dark);
+    border: 2px solid var(--tiger-display);
+  }
+  .hero-eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory);
+  }
+  .hero-name {
+    margin: 0 0 0.5rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    color: var(--tiger-display);
+    line-height: 1.05;
+  }
+  .hero-tagline {
+    margin: 0;
+    font-size: clamp(1rem, 2vw, 1.1rem);
+    color: var(--ivory);
+  }
+
+  @media (min-width: 769px) {
+    .hero-row {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .hero-text { order: 1; }
+    .hero-icon-link { order: 2; }
+  }
+
+  /* nav: its own full-width row under the hero, normal list until collapsed */
+  .primary-nav {
+    border-top: 1px solid rgba(246, 239, 232, 0.2);
+  }
+  .primary-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+    list-style: none;
+    margin: 0;
+    padding: 12px 0 18px;
+  }
+  @media (min-width: 769px) {
+    .primary-nav ul { justify-content: flex-start; }
+  }
+  .primary-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--tiger-display);
+    background: var(--tiger-display);
+    color: var(--ivory);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: filter 0.2s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .primary-nav a { transition: none; }
+  }
+  .primary-nav a:hover,
+  .primary-nav a:focus-visible,
+  .primary-nav a:active {
+    filter: brightness(1.15);
+    color: var(--text-color);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* ─── collapsed state: compact bar shows, hero hides, nav goes behind the toggle ─── */
+
+  .site-header.is-collapsed .compact-bar { display: flex; }
+  .site-header.is-collapsed .hero-row { display: none; }
+  .site-header.is-collapsed .primary-nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--compact-h);
+    background: var(--tigers-end);
+    border-top: none;
+  }
+  .site-header.is-collapsed .primary-nav.is-open { display: block; }
+  .site-header.is-collapsed .primary-nav ul { flex-direction: column; justify-content: flex-start; padding: 8px 20px 16px; }
+
+  /* ─── main / content + aside ─── */
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .post-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 0;
+  }
+
+  .content { order: 1; }
+  .content h2 { font-size: 1.5rem; }
+
+  .aside {
+    order: 2;
+    padding: 1.25rem 1.5rem;
+    background: var(--ivory);
+    border: 1.5px solid var(--green-dark);
+    border-radius: 12px;
+  }
+
+  @media (min-width: 769px) {
+    .post-row { flex-direction: row; align-items: flex-start; }
+    .content { width: 70%; order: 1; }
+    .aside   { width: 30%; order: 2; }
+  }
+
+  /* ─── footer ─── */
+
+  .site-footer {
+    padding: 24px 20px;
+    text-align: center;
+    font-size: 0.85rem;
+    background: var(--tigers-end);
+    color: var(--ivory);
+  }
+  .site-footer a { color: var(--tiger-display); }
+</style>
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Salta al contenuto principale</a>
+
+  <header class="site-header" id="site-header">
+    <div class="inner">
+
+      <div class="compact-bar">
+        <a class="brand" href="/">lamboston</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Apri il menu</span>
+        </button>
+      </div>
+
+      <div class="hero-row">
+        <a class="hero-icon-link" href="/" aria-label="lamboston — home">
+          <img class="hero-icon" src="tigrottone.png" alt="">
+        </a>
+        <div class="hero-text">
+          <p class="hero-eyebrow">La tana di</p>
+          <h1 class="hero-name">lamboston</h1>
+          <p class="hero-tagline">...nel fiero sguardo della tigre!</p>
+        </div>
+      </div>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Principale">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="#">Chi sono</a></li>
+          <li><a href="#">Il mio diario</a></li>
+          <li><a href="#">I miei scritti</a></li>
+          <li><a href="#">Contatti</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="post-row">
+      <section class="content" aria-labelledby="post-title">
+        <h2 id="post-title">Post di prova</h2>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      </section>
+
+      <aside class="aside" aria-labelledby="aside-title">
+        <h2 id="aside-title">Altri contenuti</h2>
+        <p>Placeholder — elenco post correlati, tag o altro contenuto secondario.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 — <a href="#">About</a> · <a href="#">Contatti</a> · <a href="#">Privacy</a></p>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var header = document.getElementById('site-header');
+    var toggle = header.querySelector('.nav-toggle');
+    var nav = document.getElementById('primary-nav');
+
+    function collapseThreshold() {
+      var heroRow = header.querySelector('.hero-row');
+      return heroRow ? heroRow.offsetHeight * 0.6 : 120;
+    }
+
+    function setCollapsed(collapsed) {
+      var wasCollapsed = header.classList.contains('is-collapsed');
+      if (collapsed === wasCollapsed) return;
+      header.classList.toggle('is-collapsed', collapsed);
+      if (!collapsed) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function onScroll() {
+      setCollapsed(window.scrollY > collapseThreshold());
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    nav.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
+  })();
+  </script>
+
+</body>
+</html>

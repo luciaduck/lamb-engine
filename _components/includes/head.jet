@@ -1,0 +1,51 @@
+{*
+  The <head> of every page, included by free.jet.
+  Optional front matter keys: description (falls back to config.description),
+  og-image (a URL path such as /assets/icons/tigrottone.png), and extra-css
+  (a list of stylesheet names in /assets/styles/, such as [lamboston.css]).
+  ?v= adds the site version to asset URLs so browsers reload them after a release.
+*}
+{{- pageDescription := site.description -}}
+{{- if isset(description) }}{{ if description != "" }}{{ pageDescription = description }}{{ end }}{{ end -}}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if title != "" }}{{ title }} | {{ end }}{{ site.name }}</title>
+{{- if pageDescription != "" }}
+  <meta name="description" content="{{ pageDescription }}">
+  <meta property="og:description" content="{{ pageDescription }}">
+{{- end }}
+  <link rel="canonical" href="{{ page.canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ if title != "" }}{{ title }}{{ else }}{{ site.name }}{{ end }}">
+  <meta property="og:url" content="{{ page.canonical }}">
+{{- if isset(ogImage) }}{{ if ogImage != "" }}
+  <meta property="og:image" content="{{ site.canonicalUrl }}{{ ogImage }}">
+{{- end }}{{ end }}
+  <meta name="theme-color" content="#f06e00">
+
+  <link rel="stylesheet" href="/assets/styles/main.css?v={{ site.version }}">
+  <link rel="stylesheet" href="/assets/styles/note.css?v={{ site.version }}">
+{{- if isset(extraCss) }}{{ range _, stylesheet := extraCss }}
+  <link rel="stylesheet" href="/assets/styles/{{ stylesheet }}?v={{ site.version }}">
+{{- end }}{{ end }}
+  <script src="/assets/scripts/note.js?v={{ site.version }}" defer></script>
+{*
+  From the old site, kept for later: the files it names do not exist yet
+  (manifest.json, sw.js, icon-192.png, pwa-180.png).
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icons/pwa-180.png">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        registrations.forEach(reg => reg.unregister());
+      }).then(() => {
+        navigator.serviceWorker.register('/sw.js');
+      });
+    }
+  </script>
+*}
+</head>

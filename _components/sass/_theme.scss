@@ -1,0 +1,17 @@
+@use "variables" as *;
+
+:root {
+  @include theme-light;
+
+  // Turn to the dark side
+  @media (prefers-color-scheme: dark) {
+    @include theme-dark;
+  }
+}
+
+// Keeps Firefox from applying prefers-color-scheme when printing too.
+@media print {
+  :root {
+    @include theme-light;
+  }
+}

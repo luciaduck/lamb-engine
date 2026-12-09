@@ -1,0 +1,102 @@
+{{ block skip() }}
+  <a class="skip-link" href="#main-content">Salta al contenuto principale</a>
+{{ end }}
+
+{{ block header() }}
+  <header class="site-header" id="site-header">
+    <div class="inner">
+
+      <div class="compact-bar">
+        <a class="brand" href="/">lamboston</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Apri il menu</span>
+        </button>
+      </div>
+
+      <div class="hero-row">
+        <a class="hero-icon-link" href="/" aria-label="lamboston — home">
+          <img class="hero-icon" src="/assets/icons/tigrottone.png" alt="">
+        </a>
+        <div class="hero-text">
+          <p class="hero-eyebrow">La tana di</p>
+          <h1 class="hero-name">lamboston</h1>
+          <p class="hero-tagline">...nel fiero sguardo della tigre!</p>
+        </div>
+      </div>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Principale">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="#">Chi sono</a></li>
+          <li><a href="#">Il mio diario</a></li>
+          <li><a href="#">I miei scritti</a></li>
+          <li><a href="#">Contatti</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+{{ end }}
+
+{{ block page(title, related_posts) }}
+  <main id="main-content">
+    <div class="post-row">
+      <section class="content" aria-labelledby="post-title">
+        <h2 id="post-title">{{ title }}</h2>
+        {{ yield content }}
+      </section>
+      <aside class="aside" aria-labelledby="aside-title">
+        <h2 id="aside-title">Altri contenuti</h2>
+        {* related_posts is a list of Gondola entries, such as fleet or collections["tag"] *}
+        <ul>
+          {{ range _, post := related_posts }}
+            <li><a href="{{ post.url }}">{{ post.title }}</a></li>
+          {{ end }}
+        </ul>
+      </aside>
+    </div>
+  </main>
+{{ end }}
+
+{{ block footer() }}
+  <footer class="site-footer">
+    <p>® 1970-2026 Germano Capurri. Tutti i diritti riservati.</p>
+    <p class="footer-duck">
+      Design & Dev by 
+      <a href="https://github.com/luciaduck/" 
+         target="_blank" 
+         rel="noopener noreferrer nofollow">
+        @luciaduck
+      </a>
+    </p>
+  </footer>
+{{ end }}
+
+{{ block reader(title) }}
+  <main id="main-content">
+    <section class="page-content" aria-labelledby="page-title">
+      <h1 id="page-title">{{ title }}</h1>
+      {{ yield content }}
+    </section>
+  </main>
+  
+  <nav class="page-toolbar" id="page-toolbar" aria-label="Navigazione pagina">
+    <button type="button" class="tool-btn" id="info-btn" aria-label="Informazioni">
+      <span aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+    </button>
+    <button type="button" class="tool-btn" id="prev-btn" aria-label="Pagina precedente">
+      <span aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-arrow-left preview-icon"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4"/><path d="M16 12H8"/></svg></span>
+    </button>
+    <p class="page-indicator" id="page-indicator" aria-live="polite">
+      <span class="visually-hidden">Pagina</span>
+      <span id="page-current">7</span>&nbsp;/&nbsp;<span id="page-total">30</span>
+    </p>
+    <button type="button" class="tool-btn" id="next-btn" aria-label="Pagina successiva">
+      <span aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-arrow-right preview-icon"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg></span>
+    </button>
+    <button type="button" class="tool-btn" id="search-btn" aria-label="Cerca">
+      <span aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
+    </button>
+  </nav>
+{{ end }}
