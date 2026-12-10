@@ -86,8 +86,7 @@ copy of the content) and `main` (the built site, for Cloudflare Pages).
 Both workflows use one deploy key of tigersend, with write access (secret
 `TIGERSEND_DEPLOY_KEY` in both repositories); the content repository also has
 `LAMB_DISPATCH_TOKEN` to start the build, a token limited to this repository
-with "Actions: Read and write" and no access to the code. Setup steps:
-`_DEPLOY-SETUP.md`.
+with "Actions: Read and write" and no access to the code.
 
 The content is copied only on GitHub's throwaway build machine: it is never
 committed to this repository, whose license does not cover it (the texts
