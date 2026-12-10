@@ -88,13 +88,21 @@ SANDOLO demo `assets/styles/style.scss` was removed: nothing linked it, and
   root, which stays the content directory (`content: .`). The home page,
   templates, styles and assets stay here. See "Deployment" in
   `.claude/CLAUDE.md`.
-- Deployment (written 2026-12-09, not run yet): the content repository relays
-  `c/` to the branch `content` of the private `luciaduck/tigersend` (its owner
-  does not use GitHub, and Lucia can add only secrets there, not deploy keys);
-  `.github/workflows/deploy.yaml` builds here and publishes `_site/` on
-  tigersend's `main`. The copyrighted content never enters this repository.
-  Setup steps still to do, in order: `_DEPLOY-SETUP.md`. Connecting Cloudflare
-  Pages comes later.
+- Deployment (set up and working since 2026-12-10): the content repository
+  relays `c/` to the branch `content` of the private `luciaduck/tigersend` (its
+  owner does not use GitHub, and Lucia can add only secrets there, not deploy
+  keys), then starts `.github/workflows/deploy.yaml`, which builds here and
+  publishes `_site/` on tigersend's `main`. The copyrighted content never
+  enters this repository.
+  - The token in `LAMB_DISPATCH_TOKEN` expires on **2027-12-10**. Renew it
+    (this repository only, "Actions: Read and write") and update the secret in
+    the content repository, or new content stops being published.
+  - A content page naming a `layout` that does not exist in
+    `_components/includes/` fails the whole build.
+- Cloudflare Pages, still to connect: project on `tigersend`, production branch
+  `main`, no build command, output directory `/`. Turn off preview deployments
+  for other branches (None, or exclude `content`), otherwise the raw stories of
+  the branch `content` would be published at a preview address.
 - Local builds with the real content: postponed (decided 2026-12-09). The
   copy script can be reused, but the copied directories would then sit
   untracked in the checkout.
@@ -102,6 +110,13 @@ SANDOLO demo `assets/styles/style.scss` was removed: nothing linked it, and
   Gondola refuses symbolic links in the content tree. `.claude/CLAUDE.md` says
   how to build meanwhile. It goes away with the local builds above.
 - `README` describes the repository as public; it is private for now.
+- Before making the repository public (not before the site looks right): stop
+  tracking `.claude/` and `_CONTEXT.md` (this file, so this note goes with it).
+  Back both up outside the repository first, because switching branches or
+  pulling the removal can delete the local copies. Add `/.claude/` and
+  `/_CONTEXT.md` to `.gitignore`, run `git rm -r --cached .claude _CONTEXT.md`,
+  then commit and merge into `main`. Past versions stay in the git history,
+  which is accepted.
 - Palette: the real lamboston colors replace the placeholder hex values in
   `_variables.scss`, including `--tiger-display`.
 - `_lamboston.scss` has `rgba($green-light, 0.2)`, which compiles to invalid
