@@ -97,7 +97,7 @@
 }
 
 .note-header {
-  color: #1B3B2B; /* Verde scuro della palette: APCA Lc ~ 82 su #F0E5DE */
+  color: #1B3B2B; /* Palette dark green: APCA Lc ~ 82 on #F0E5DE */
   font-size: 0.85em;
   font-weight: 700;
   margin-bottom: 0.5rem;
@@ -108,7 +108,7 @@
 /* Quoted context separated from note text by a dashed line */
 .note-context {
   font-size: 0.9em;
-  color: #1B3B2B; /* Verde scuro della palette */
+  color: #1B3B2B; /* Palette dark green */
   padding-bottom: 0.6rem;
   margin-bottom: 0.6rem;
   border-bottom: 1px dashed #C0521E;
@@ -116,6 +116,6 @@
 
 .note-text {
   font-size: 0.95em;
-  color: #0F1813; /* Nero/verde profondo per massimo contrasto APCA Lc ~ 96 */
+  color: #0F1813; /* Deep black-green for maximum contrast, APCA Lc ~ 96 */
   line-height: 1.5;
 }

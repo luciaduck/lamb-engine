@@ -1,0 +1,16 @@
+<footer class="minimal-footer">
+  <div class="m-footer-inner">
+    <div class="m-footer-flex">
+      <p class="footer-attribution">
+        © 2026 Germano Capurri - Tutti i diritti riservati<br>
+        Powered by <a href="https://github.com/luciaduck/" rel="nofollow">luciaduck</a><br>
+        <a href="/about">About</a> &middot;
+        <a href="/about/scrivimi">Contatti</a> &middot;
+        <a href="/privacy">Privacy</a><br>
+        <a href="/credits">Credits</a> &middot;
+        <a href="/accessibility">Accessibilità</a> &middot;
+        <a href="/sitemap">Mappa del sito</a>
+      </p>
+    </div>
+  </div>
+</footer>

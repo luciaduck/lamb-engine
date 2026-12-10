@@ -1,7 +1,7 @@
 // note to AI agent: this file was for a demo. Not intended to stay! refer to _drafts
 
-/* Demo SANDOLO — CSS minimo, ispirato a Minima. Serve solo a verificare
-   che il passthrough copi il file e che il template lo colleghi. */
+/* SANDOLO demo — minimal CSS, inspired by Minima. Only meant to check
+   that passthrough copies the file and that the template links it. */
 
 body {
   font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -54,7 +54,7 @@ pre {
   overflow-x: auto;
 }
 
-/* Classi usate dai blocchi ::: nei contenuti di prova. */
+/* Classes used by the ::: blocks in the test content. */
 
 .evidenza { font-size: 1.05rem; }
 
@@ -98,7 +98,7 @@ blockquote {
   display: none;
 }
 
-/* Stile del pulsante numerato che sostituisce la nota nel testo */
+/* Numbered button that replaces the note in the text */
 .nota-trigger {
   background: none;
   border: none;
@@ -114,7 +114,7 @@ blockquote {
   text-decoration: underline;
 }
 
-/* Stile dell'overlay scuro e della finestra pop-up */
+/* Dark overlay and pop-up window */
 #nota-overlay {
   display: none;
   position: fixed;

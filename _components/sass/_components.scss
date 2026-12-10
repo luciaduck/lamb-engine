@@ -1,0 +1,82 @@
+// this page is taken from another site of mine and might not be immediately compatible
+
+@use "variables" as *;
+// ─── Headings ─────────────────────────────
+h1, h2, h3, h4, h5, h6 {
+  color: $green-dark;
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  margin-top: $lh * 2;
+  margin-bottom: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: $lh * 2;
+  margin-top: $lh;
+}
+
+h2 {
+  font-size: 1.3125rem;
+  line-height: $lh;
+}
+
+h3, h4, h5, h6 {
+  font-size: 1.1875rem;
+  line-height: $lh;
+}
+
+// Headings with relative size
+article h1 {
+  font-size: 1.75em;
+}
+
+article h2 {
+  font-size: 1.3125em;
+}
+
+article h3,
+article h4,
+article h5,
+article h6 {
+  font-size: 1.1875em;
+}
+
+// ─── Paragraphs ───────────────────────────
+p {
+  margin-top: $lh * 0.5;
+  margin-bottom: $lh;
+}
+
+// ─── Link ─────────────────────────────────
+.page-content a:not(.btn-torna) {
+  color: $robinegg;
+  text-decoration: underline;
+}
+
+// ─── Page controls ────────────────────────
+nav.controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 999;
+  background-color: $background-color;
+  padding: 10px 0;
+  transform: translateZ(0);
+  transition: transform 0.3s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.controls {
+    transition: none;
+  }
+}
+nav.controls.nav-hidden {
+  transform: translate3d(0, 100%, 0);
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  flex-wrap: wrap;
+}

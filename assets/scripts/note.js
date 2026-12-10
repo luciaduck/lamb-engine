@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  // Load UI strings from local note.json
-  const response = await fetch('/assets/scripts/note.json');
+  // Load the UI strings from note.json
+  const response = await fetch('/assets/data/note.json');
   const labels = await response.json();
 
   // The counter starts at 1 for each page

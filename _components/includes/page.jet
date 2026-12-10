@@ -1,0 +1,7 @@
+---
+layout: free
+---
+<article class="post">
+  <h1>{{ title }}</h1>
+{{ copy|raw }}
+</article>
