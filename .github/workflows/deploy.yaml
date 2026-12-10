@@ -9,10 +9,8 @@ name: Build and deploy
 on:
   push:
     branches: [main]
-  # Sent by the content repository after it updates the branch "content";
-  # the file that sends it is .github/content-repo/send-content.yaml.
-  repository_dispatch:
-    types: [content-updated]
+  # By hand, and by the content repository after it updates the branch
+  # "content" (.github/content-repo/send-content.yaml).
   workflow_dispatch:
 
 permissions:

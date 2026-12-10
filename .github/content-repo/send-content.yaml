@@ -11,8 +11,8 @@
 # Secrets of the content repository:
 #   TIGERSEND_DEPLOY_KEY  private half of tigersend's deploy key (write access)
 #   LAMB_DISPATCH_TOKEN   fine-grained token with access to luciaduck/lamb-engine
-#                         only and "Contents: Read and write" (required to send
-#                         the event)
+#                         only and "Actions: Read and write" (enough to start
+#                         the build, with no access to the code)
 
 name: Send the content to the site
 
@@ -73,4 +73,4 @@ jobs:
       - name: Ask lamb-engine to build the site
         env:
           GH_TOKEN: ${{ secrets.LAMB_DISPATCH_TOKEN }}
-        run: gh api --method POST "repos/${ENGINE_REPOSITORY}/dispatches" -f event_type=content-updated
+        run: gh api --method POST "repos/${ENGINE_REPOSITORY}/actions/workflows/deploy.yaml/dispatches" -f ref=main

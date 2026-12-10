@@ -65,14 +65,15 @@ A fresh clone has no link and builds in place.
 ## Deployment
 
 The build runs here. `.github/workflows/deploy.yaml` runs on every push to
-`main`, when the content repository asks for it, and by hand ("Run workflow").
+`main`, and by hand ("Run workflow"); the content repository starts it the
+same way as by hand, through the API (`workflow_dispatch`).
 The private repository `luciaduck/tigersend` has two branches: `content` (a
 copy of the content) and `main` (the built site, for Cloudflare Pages).
 
 1. The content repository (`lamboston/nelfierosguardodellatigre`) cannot hold
    deploy keys, only secrets. So its workflow, kept here as
    `.github/content-repo/send-content.yaml` (not run here), copies its `c/` to
-   tigersend's branch `content` and then asks this repository to build.
+   tigersend's branch `content` and then starts the build here.
 2. `deploy.yaml` checks out tigersend's `content` into `_content-repo/`, and
    `.github/scripts/copy-content.sh` copies everything inside its `c/` into
    the project root, which is Gondola's content directory: `c/racconti/x.md`
@@ -84,7 +85,9 @@ copy of the content) and `main` (the built site, for Cloudflare Pages).
 
 Both workflows use one deploy key of tigersend, with write access (secret
 `TIGERSEND_DEPLOY_KEY` in both repositories); the content repository also has
-`LAMB_DISPATCH_TOKEN` to start the build. Setup steps: `_DEPLOY-SETUP.md`.
+`LAMB_DISPATCH_TOKEN` to start the build, a token limited to this repository
+with "Actions: Read and write" and no access to the code. Setup steps:
+`_DEPLOY-SETUP.md`.
 
 The content is copied only on GitHub's throwaway build machine: it is never
 committed to this repository, whose license does not cover it (the texts

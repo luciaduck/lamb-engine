@@ -7,7 +7,7 @@ Written 2026-12-09. Delete this file when every step is done.
 ```
 nelfierosguardodellatigre (writer's repo, main)
   │  send-content.yaml: copies c/ ……………………→ tigersend, branch "content"
-  │  then pings lamb-engine
+  │  then starts the build in lamb-engine
   ▼
 lamb-engine (this repo, main)
   │  deploy.yaml: takes c/ from tigersend "content", builds with Gondola,
@@ -76,7 +76,8 @@ tokens → Fine-grained tokens → Generate new token**:
   and the secret updated)
 - Resource owner: `luciaduck`
 - Repository access: **Only select repositories** → `lamb-engine`
-- Permissions → Repository permissions → **Contents: Read and write**
+- Permissions → Repository permissions → **Actions: Read and write**
+  (not Contents: the token must not be able to read or change the code)
 - **Generate token** → copy it (it is shown only once)
 
 Add it as the secret `LAMB_DISPATCH_TOKEN` in **nelfierosguardodellatigre**.
@@ -92,11 +93,11 @@ Add it as the secret `LAMB_DISPATCH_TOKEN` in **nelfierosguardodellatigre**.
    Run. (Adding the file does not start it, because it starts only when `c/`
    changes.)
 
-Check: the run is green, and **tigersend** has a branch `content` holding
-`c/`.
+Check: **tigersend** has a branch `content` holding `c/`.
 
-The run also pings lamb-engine; until step 5 is done that ping does nothing,
-which is fine.
+The last step of the run, **Ask lamb-engine to build the site**, may fail with
+"Not Found" until step 5 is done, because `deploy.yaml` is not on lamb-engine's
+`main` yet. That is expected; the other steps must be green.
 
 If the writer's repo has no **Actions** tab, Actions is off for that account:
 stop and ask Claude.
