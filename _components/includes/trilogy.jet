@@ -1,0 +1,25 @@
+{*
+  The books of the trilogy of Red Nose, with their covers: the ones with
+  trilogy: true in _data/books.yaml, in that order. Included by cover.jet, on
+  the page of each of them, and by trilogia.html.
+  Set before including it:
+    currentBook  the id of the book of this page, which is not a link here;
+                 "" on trilogia.html, which needs no link to itself either
+*}
+    <section class="book-wide" aria-labelledby="trilogy-title">
+      <h2 id="trilogy-title">{{ if currentBook == "" }}I tre libri{{ else }}La trilogia di Red Nose{{ end }}</h2>
+      <ul class="trilogy">
+{{- range _, b := data.books }}{{ if b.trilogy }}
+        <li>
+{{- if b.id == currentBook }}
+          <span class="trilogy-book" aria-current="page"><img src="{{ b.cover }}" alt="" width="720" height="960">{{ b.title }}</span>
+{{- else }}
+          <a class="trilogy-book" href="{{ b.url }}"><img src="{{ b.cover }}" alt="" width="720" height="960">{{ b.title }}</a>
+{{- end }}
+        </li>
+{{- end }}{{ end }}
+      </ul>
+{{- if currentBook != "" }}
+      <p><a class="trilogy-more" href="/trilogia">Vai alla pagina della trilogia</a></p>
+{{- end }}
+    </section>

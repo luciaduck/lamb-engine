@@ -1,0 +1,72 @@
+---
+layout: base
+extra-css: [book.css]
+extra-js: [preview.js, deck.js]
+background: ""
+says: []
+---
+{*
+  The page of a book (layout: cover): its cover, which opens the preview,
+  the presentation, the deck of characters, "Dicono di" and, for the books
+  of the trilogy, the block of the three books (trilogy.jet).
+  Front matter of the page:
+    title       the title in the browser tab
+    book        the id of the book in _data/books.yaml, which gives the title,
+                the author and the cover. Pages tagged with the same id
+                (tags: [id]) are the cards of the deck; no pages, no deck
+    background  the background color, in quotes ("#F3E4C4"), because # starts
+                a comment in YAML; without it, the default paper color
+    says        the "Dicono di" cards, a list of title, text, source and,
+                if the source is a link, url; leave it out if there are none
+  The text of the page is the presentation of the book.
+*}
+{{- entry := data.books[0] }}
+{{- found := false }}
+{{- range _, b := data.books }}{{ if b.id == book }}{{ entry = b }}{{ found = true }}{{ end }}{{ end }}
+{* No such template: this stops the build with an error that names the wrong id. *}
+{{- if !found }}{{ include "no book in _data/books.yaml has the id " + book }}{{ end }}
+<p class="back-link"><a href="/#storie">‹ lamboston</a></p>
+<main class="book-page" id="main-content">
+  <div class="book-cols">
+    <section class="book-hero">
+      <button class="book-cover" type="button" data-id="{{ entry.id }}" aria-label="Apri l’anteprima di {{ entry.title }}" disabled>
+        <img src="{{ entry.cover }}" alt="" width="720" height="960">
+      </button>
+      <p class="book-tap" hidden>Tocca la copertina per l’anteprima</p>
+    </section>
+
+    <section>
+      <h1>{{ entry.title }}</h1>
+      <p class="book-author">{{ entry.author }}</p>
+{{ copy|raw }}
+    </section>
+{{- if collections[book] }}
+
+    <section aria-labelledby="deck-title">
+      <h2 id="deck-title">Il mazzo dei personaggi</h2>
+      <p class="deck-hint" hidden>Trascina le carte, toccale per girarle.</p>
+{{- deckBook := book }}
+{{- deckTrilogy := false }}
+{{ include "deck" }}
+      <button class="deck-reset" id="deck-reset" type="button" hidden>Rimetti in mazzo</button>
+    </section>
+{{- end }}
+{{- if len(says) > 0 }}
+
+    <section aria-labelledby="says-title">
+      <h2 id="says-title">Dicono di</h2>
+      <ul class="says">
+{{- range _, item := says }}
+        <li><b>{{ item.title }}</b><p>{{ item.text }}</p><span>{{ if item.url }}<a href="{{ item.url }}">{{ item.source }}</a>{{ else }}{{ item.source }}{{ end }}</span></li>
+{{- end }}
+      </ul>
+    </section>
+{{- end }}
+{{- if entry.trilogy }}
+{{- currentBook := entry.id }}
+
+{{ include "trilogy" }}
+{{- end }}
+  </div>
+</main>
+{{ include "preview" }}

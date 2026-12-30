@@ -1,0 +1,261 @@
+// The page of a book (cover.jet): paper, brick and sage with a tiger accent.
+// The page's front matter key background replaces the paper color. With the deck of characters
+// (deck.jet, deck.js). Used by book.scss.
+@use "variables" as *;
+@use "preview";
+
+body {
+  background: $paper;
+  color: $ink;
+}
+
+// The night bar above the page.
+body > .back-link {
+  padding: calc(.8rem + env(safe-area-inset-top, 0px)) 1.2rem .8rem;
+  background: $tigers-end;
+  a { color: $tiger-display; }
+}
+
+.book-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 62rem;
+  margin: auto;
+  padding: 1.5rem 1.2rem 3rem;
+}
+@media (min-width: 800px) {
+  .book-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.book-page {
+  h1 {
+    margin: 0;
+    color: $brick;
+    font: italic 800 2.6rem/1.05 $font-display;
+  }
+  h2 {
+    margin: 0 0 .8rem;
+    border-bottom: 3px solid $tiger-display;
+    color: $brick;
+    font: italic 800 1.7rem/1.4 $font-display;
+  }
+}
+
+.book-author {
+  margin: .3rem 0 1rem;
+  color: $sage;
+}
+
+.book-hero { text-align: center; }
+
+// A section as wide as the page, across the two columns.
+.book-wide { grid-column: 1 / -1; }
+
+.book-cover {
+  width: min(78vw, 19rem);
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 9px 9px 3px;
+  background: none;
+  box-shadow: -5px 0 0 $brick, 0 18px 30px #2b232055;
+  overflow: hidden;
+  cursor: pointer;
+  &:disabled { cursor: default; }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.book-tap {
+  margin-top: .8rem;
+  font-size: .9rem;
+  font-style: italic;
+}
+
+// ─── Deck ─────────────────────────────────
+// Without JavaScript: a grid of cards, front and back one under the other.
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin: .5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.card { margin: 0; }
+
+.card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  padding: .5rem;
+  border: 2px solid $brick;
+  border-radius: 12px;
+  background: $paper-light;
+  box-shadow: 0 6px 14px #2b232055;
+  text-align: center;
+}
+
+.card-front img {
+  width: 100%;
+  height: 12rem;
+  min-height: 0;
+  border-radius: 7px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.card-back {
+  justify-content: center;
+  gap: 1rem;
+  a {
+    position: relative;
+    z-index: 1; // above the turn button
+    padding: .5rem 1rem;
+    border-radius: 99px;
+    background: $brick;
+    color: $on-color;
+    text-decoration: none;
+  }
+}
+
+// With JavaScript (deck.js adds .is-deck): a pile of cards to drag and flip.
+.deck.is-deck {
+  position: relative;
+  display: block;
+  height: 25rem;
+  overflow: hidden;
+
+  .card {
+    position: absolute;
+    top: 2rem;
+    left: calc(50% - 5.5rem);
+    width: 11rem;
+    height: 17rem;
+    perspective: 800px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    &.is-dragging { cursor: grabbing; }
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .6s;
+  }
+  .card.is-turned .card-inner { transform: rotateY(180deg); }
+
+  .card-side {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .card-front img {
+    flex: 1;
+    height: auto;
+  }
+  .card-back { transform: rotateY(180deg); }
+}
+
+// The invisible button over each side that turns the card.
+.card-turn {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: inherit;
+}
+
+.deck-reset {
+  display: block;
+  margin: auto;
+  padding: .5rem 1.2rem;
+  border: 2px solid $brick;
+  border-radius: 99px;
+  background: none;
+  color: $brick;
+  font: 800 1rem $font-display;
+  cursor: pointer;
+}
+
+// ─── Dicono di ────────────────────────────
+.says {
+  display: flex;
+  gap: .8rem;
+  margin: 0;
+  padding: 0 0 .8rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: $brick $paper-dark;
+
+  li {
+    flex: 0 0 80%;
+    margin: 0;
+    padding: 1rem;
+    border-left: 4px solid $sage;
+    background: $paper-light;
+    scroll-snap-align: start;
+  }
+  p { margin: .3rem 0; }
+  span {
+    color: $brick;
+    font-size: .85rem;
+  }
+  a { color: inherit; }
+}
+
+// ─── The trilogy (trilogy.jet) ────────────
+.trilogy {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 11rem));
+  justify-content: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li { margin: 0; }
+}
+
+.trilogy-book {
+  display: block;
+  color: $brick;
+  font: 800 .9rem/1.3 $font-display;
+  text-align: center;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    margin-bottom: .5rem;
+    border-radius: 3px 9px 9px 3px;
+    box-shadow: 0 6px 14px #2b232055;
+    object-fit: cover;
+  }
+  // The book of this page.
+  &[aria-current] { color: $ink; }
+}
+
+.trilogy-more {
+  display: inline-block;
+  padding: .5rem 0;
+  color: $brick;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck.is-deck .card-inner { transition: none; }
+}

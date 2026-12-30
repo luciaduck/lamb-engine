@@ -1,8 +1,9 @@
 {*
   The <head> of every page, included by free.jet.
   Optional front matter keys: description (falls back to config.description),
-  og-image (a URL path such as /assets/icons/tigrottone.png), and extra-css
-  (a list of stylesheet names in /assets/styles/, such as [lamboston.css]).
+  og-image (a URL path such as /assets/icons/tigrottone.png), extra-css
+  (a list of stylesheet names in /assets/styles/, such as [home.css]) and
+  extra-js (a list of script names in /assets/scripts/, such as [home.js]).
   ?v= adds the site version to asset URLs so browsers reload them after a release.
 *}
 {{- pageDescription := site.description -}}
@@ -31,6 +32,9 @@
   <link rel="stylesheet" href="/assets/styles/{{ stylesheet }}?v={{ site.version }}">
 {{- end }}{{ end }}
   <script src="/assets/scripts/note.js?v={{ site.version }}" defer></script>
+{{- if isset(extraJs) }}{{ range _, script := extraJs }}
+  <script src="/assets/scripts/{{ script }}?v={{ site.version }}" defer></script>
+{{- end }}{{ end }}
 {*
   From the old site, kept for later: the files it names do not exist yet
   (manifest.json, sw.js, icon-192.png, pwa-180.png).

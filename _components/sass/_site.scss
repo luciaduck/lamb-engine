@@ -1,0 +1,101 @@
+// Pieces every page shares: helpers, focus ring, skip link, buttons, the
+// back link and the footer. Used by main.scss.
+@use "variables" as *;
+
+// The hidden attribute always wins, also over a display set by a class.
+[hidden] { display: none !important; }
+
+// Read by screen readers, not shown.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+// Two rings, night inside and tiger outside, so that the focus shows on the
+// dark sections and on the light ones alike.
+:focus-visible {
+  outline: 3px solid $tigers-end;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px $tiger-display;
+}
+
+// An element focused by a script (tabindex="-1"), not by the user, has no ring.
+[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+// ─── Skip link ────────────────────────────
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: 1rem;
+  z-index: 20;
+  padding: .6rem 1rem;
+  border-radius: 0 0 8px 8px;
+  background: $tigers-end;
+  color: $tiger-display;
+  font: 800 1rem $font-display;
+  text-decoration: none;
+  &:focus { top: 0; }
+}
+
+// ─── Buttons ──────────────────────────────
+.btn {
+  margin-top: .8rem;
+  padding: .8rem 1.5rem;
+  border: 0;
+  border-radius: 99px;
+  background: $btn-color;
+  color: $on-color;
+  font: 800 1rem $font-display;
+  cursor: pointer;
+}
+
+.btn-ghost {
+  background: none;
+  border: 2px solid $background-color;
+  color: $background-color;
+}
+
+.round-btn {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 2px solid $btn-color;
+  background: none;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+// ─── Back link (above the page) ───────────
+.back-link {
+  margin: 0;
+  padding: .8rem 0;
+  a {
+    color: $green-dark;
+    font: 800 1.1rem $font-display;
+    text-decoration: none;
+  }
+}
+
+// ─── Footer ───────────────────────────────
+.minimal-footer {
+  padding: 2rem 1.4rem calc(2rem + env(safe-area-inset-bottom, 0px));
+  font-size: .85rem;
+  line-height: 1.7;
+  text-align: center;
+  a { color: inherit; }
+}
+.footer-attribution { margin: 0; }

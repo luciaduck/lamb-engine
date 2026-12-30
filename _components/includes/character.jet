@@ -1,0 +1,42 @@
+---
+layout: free
+image: ""
+image-alt: ""
+back-url: ""
+back-title: ""
+tags: []
+---
+{*
+  A character page (layout: character), like page.jet with one picture:
+  above the text on small screens, beside it on large ones.
+  Front matter of the page:
+    title      the character's name
+    image      the picture, such as /img/la-monaca.jpg
+    image-alt  what the picture shows, for who cannot see it; leave it out
+               if the picture adds nothing to the text
+    tags       the ids of the character's books in _data/books.yaml, such as
+               [marianna, delfino]: puts the character in the deck of each
+               book (and of the trilogy), and links back to each of them. A
+               tag that is no book's id does nothing
+    back-url, back-title  another link above the page, in place of the books'
+*}
+{{- if backUrl != "" }}
+<p class="back-link"><a href="{{ backUrl }}">‹ {{ backTitle }}</a></p>
+{{- else }}
+{{- linked := false }}
+{{- range _, b := data.books }}{{ range _, tag := tags }}{{ if b.id == tag && b.url }}
+{{- if !linked }}
+<p class="back-link">{{ else }} <span aria-hidden="true">·</span> {{ end }}<a href="{{ b.url }}">{{ if !linked }}‹ {{ end }}{{ b.title }}</a>
+{{- linked = true }}
+{{- end }}{{ end }}{{ end }}
+{{- if linked }}</p>{{ end }}
+{{- end }}
+<article class="post character{{ if image != "" }} has-image{{ end }}">
+{{- if image != "" }}
+  <img class="character-image" src="{{ image }}" alt="{{ imageAlt }}">
+{{- end }}
+  <div class="character-text">
+    <h1>{{ title }}</h1>
+{{ copy|raw }}
+  </div>
+</article>

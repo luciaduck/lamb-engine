@@ -1,0 +1,38 @@
+# The books on the shelf of the home, in order (data.books).
+#   id:      a short name, also used by the preview (preview-<id>); the
+#            character pages name it in their tags
+#   cover:   an image of the content repository's img/ (served at /img/)
+#   url:     the book's page, without ".html"; leave it out if there is none
+#   trilogy: true for the books of the trilogy of Red Nose (trilogy.jet)
+#   preview: the pages of the preview that opens from the cover, one per item
+# The texts here are placeholders.
+- id: marianna
+  title: Marianna Poèsia
+  author: germano capurri
+  cover: /img/copertina-marianna.jpg
+  url: /marianna
+  trilogy: true
+  description: Scheda del libro in arrivo.
+  preview:
+    - Qui andrà l’incipit di Marianna Poèsia.
+    - Qui andranno la scheda del libro e due righe sull’autore.
+- id: delfino
+  title: Red Nose e il delfino blu
+  author: germano capurri
+  cover: /img/copertina-red-nose.jpg
+  url: /delfino
+  trilogy: true
+  description: Scheda del libro in arrivo.
+  preview:
+    - Qui andrà l’incipit di Red Nose e il delfino blu.
+    - Qui andranno la scheda del libro e due righe sull’autore.
+- id: clochard
+  title: Red Nose. Un angelo tra i clochard
+  author: germano capurri
+  cover: /img/placeholder.svg
+  url: /clochard
+  trilogy: true
+  description: Scheda del libro in arrivo.
+  preview:
+    - Qui andrà l’incipit di Red Nose. Un angelo tra i clochard.
+    - Qui andranno la scheda del libro e due righe sull’autore.

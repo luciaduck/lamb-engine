@@ -61,11 +61,11 @@
 
 {{ block footer() }}
   <footer class="site-footer">
-    <p>® 1970-2026 Germano Capurri. Tutti i diritti riservati.</p>
+    <p>® 1970-2027 Germano Capurri. Tutti i diritti riservati.</p>
     <p class="footer-duck">
-      Design & Dev by 
-      <a href="https://github.com/luciaduck/" 
-         target="_blank" 
+      Design & Dev by
+      <a href="https://github.com/luciaduck/"
+         target="_blank"
          rel="noopener noreferrer nofollow">
         @luciaduck
       </a>
@@ -80,7 +80,7 @@
       {{ yield content }}
     </section>
   </main>
-  
+
   <nav class="page-toolbar" id="page-toolbar" aria-label="Navigazione pagina">
     <button type="button" class="tool-btn" id="info-btn" aria-label="Informazioni">
       <span aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>

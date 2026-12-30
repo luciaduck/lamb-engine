@@ -1,0 +1,14 @@
+# The main menu: the splash buttons and the header of the home (data.menu).
+# label is the visible text; url is where it goes. Links have no ".html":
+# Cloudflare Pages serves /marianna from marianna.html.
+- label: Storie
+  url: /#storie
+- label: Diario
+  url: /#diario
+- label: About
+  url: /#about
+# Placeholders: the pages do not exist yet.
+- label: Segnaposto 1
+  url: /segnaposto-1
+- label: Segnaposto 2
+  url: /segnaposto-2

@@ -1,0 +1,18 @@
+{*
+  The HTML document around every page: head, skip link, the page, footer.
+  It has no <main>: each layout or page that uses it writes its own
+  <main id="main-content">, the target of the skip link.
+  free.jet and cover.jet sit inside it; the home uses it directly
+  (layout: base), because its sections span the whole width.
+  Optional front matter key: background, a color that replaces the paper
+  color (--paper) on this page. Only the book pages (cover.jet) show it.
+*}
+<!DOCTYPE html>
+<html lang="it">
+{{ include "head" }}
+<body{{ if isset(background) }}{{ if background != "" }} style="--paper: {{ background }}"{{ end }}{{ end }}>
+  <a class="skip-link" href="#main-content">Salta al contenuto principale</a>
+{{ copy|raw }}
+{{ include "footer" }}
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="Immagine in arrivo">
+  <!-- A neutral placeholder picture. It also keeps passthrough: img/ matching a file when the content repository is not copied in. -->
+  <rect width="300" height="400" fill="#F0E5DE"/>
+  <rect x="12" y="12" width="276" height="376" rx="10" fill="none" stroke="#1B3B2B" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="150" y="208" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="22" fill="#1B3B2B">Immagine in arrivo</text>
+</svg>

@@ -42,6 +42,28 @@ gondola --version
   `_site/`; a failed build leaves `_site.temp/` for inspection. Both are
   ignored by git.
 
+### Local build with the content
+
+A build in the checkout has no stories and no pictures (they are in the
+content repository), so the covers and the cards look broken. To see the whole
+site, from this repository:
+
+```sh
+.github/scripts/serve-local.sh   # prepares /tmp/lamb-build and opens a shell there
+gondola serve                    # g + Enter to rebuild, q + Enter to quit
+exit                             # deletes /tmp/lamb-build
+```
+
+- It runs from any folder and any shell (its first line picks bash); do not
+  `source` it. The content is `../nelfierosguardodellatigre/c`, or the path
+  given as argument.
+- While its shell is open, the script keeps the copy updated by itself (site
+  and content, within about a second): after a change, `g` + Enter is enough.
+- Edit the files here, never in `/tmp/lamb-build`.
+- It also leaves out `local-content-lamb` (see the next section).
+- It is for Lucia's terminal: it opens an interactive shell. Claude builds in
+  the session scratchpad with `rsync` and `copy-content.sh` instead.
+
 ### Known problem: the build fails in Lucia's checkout
 
 Lucia's checkout has `local-content-lamb`, a symbolic link to her private
@@ -77,8 +99,11 @@ copy of the content) and `main` (the built site, for Cloudflare Pages).
 2. `deploy.yaml` checks out tigersend's `content` into `_content-repo/`, and
    `.github/scripts/copy-content.sh` copies everything inside its `c/` into
    the project root, which is Gondola's content directory: `c/racconti/x.md`
-   becomes `/racconti/x.html`. The script stops, copying nothing, if a name in
-   `c/` already exists here (such as `assets` or `index.html`).
+   becomes `/racconti/x.html`. Directories are merged (`c/personaggi/` adds
+   its files to this repository's `personaggi/`). A file that exists on both
+   sides is not copied: this repository's file wins, and the run shows a
+   warning naming it. A name that is a file on one side and a directory on
+   the other stops the script, copying nothing.
 3. It installs Gondola (from source, pinned in `GONDOLA_VERSION`) and Dart Sass
    (pinned, checksum-checked), and runs `gondola ride`.
 4. It force-pushes `_site/` alone, as a single commit, to tigersend's `main`.
@@ -154,8 +179,10 @@ Variables every template sees:
 - `layout: page` in a page's front matter wraps the page in
   `_components/includes/page.jet` (or `page.html`). A layout can have its own
   front matter with `layout: free` to name its parent, so here `page.jet` sits
-  inside `free.jet`. The default layout of this site is `free`
-  (`default.layout` in `gondola.yaml`).
+  inside `free.jet`, which sits inside `base.jet` (the HTML document). The
+  default layout of this site is `free` (`default.layout` in `gondola.yaml`).
+  A layout's own front matter also gives defaults to its pages:
+  `character.jet` sets `image: ""`, so its pages need no `isset`.
 - `layout: nil` on a page means **no Jet at all**: the page is written as it
   is (Markdown is still converted), and any `{{ }}` stays literal. On a layout
   template, `nil` or no `layout` key only means "no parent layout".
@@ -171,6 +198,10 @@ Variables every template sees:
   *inside* a map gives an empty value without an error.
 - `range` with one variable gives the index: write `{{ range _, item := list
   }}`.
+- Jet's own functions work, such as `replace(s, ".html", "", 1)` (used in
+  `deck.jet` for links without `.html`). A collection entry has `url`,
+  `title`, `date`, `tags` and `meta` (all the page's variables:
+  `character.meta.image`).
 - `{* … *}` is a Jet comment (used in `head.jet`). A `{{` inside Markdown, even
   in a code block, is evaluated; write `{{ "{{" }}` for a literal one.
 
@@ -216,9 +247,10 @@ point in `_CONTEXT.md`).
 
 `gondola.yaml` is at the root. It writes out Gondola's defaults, except
 `site-name`, `canonical-url`, `fenced-blocks: true`, `default.layout: free`
-and `passthrough: [assets/]`. Up to v0.4.1, a directory that is written out
-must exist even when it is the default, so `_data/` must exist: it is kept in
-git by `_data/.gitkeep` (files starting with `.` are ignored as data). A
+and `passthrough: [assets/, img/]` (`img/` holds the content repository's
+pictures; `img/placeholder.svg` keeps the pattern matching without them). Up to
+v0.4.1, a directory that is written out must exist even when it is the
+default, so `_data/` must exist; it now holds `menu.yaml` and `books.yaml`. A
 `version` change updates the `?v=` on asset URLs, so browsers reload them.
 
 ### Errors

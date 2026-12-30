@@ -1,0 +1,27 @@
+---
+layout: base
+title: La trilogia di Red Nose
+extra-css: [book.css]
+extra-js: [deck.js]
+---
+{* The three books (trilogy.jet) and one deck with the characters of all of them. *}
+<p class="back-link"><a href="/#storie">‹ lamboston</a></p>
+<main class="book-page" id="main-content">
+  <div class="book-cols">
+    <section class="book-wide">
+      <h1>{{ title }}</h1>
+      <p>Qui andrà la presentazione della trilogia.</p>
+    </section>
+{{- currentBook := "" }}
+{{ include "trilogy" }}
+
+    <section class="book-wide" aria-labelledby="deck-title">
+      <h2 id="deck-title">Il mazzo dei personaggi</h2>
+      <p class="deck-hint" hidden>Trascina le carte, toccale per girarle.</p>
+{{- deckBook := "" }}
+{{- deckTrilogy := true }}
+{{ include "deck" }}
+      <button class="deck-reset" id="deck-reset" type="button" hidden>Rimetti in mazzo</button>
+    </section>
+  </div>
+</main>

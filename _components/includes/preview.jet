@@ -1,0 +1,32 @@
+{*
+  The preview of a book: a modal dialog in which the cover opens and the
+  pages turn. preview.js opens it for any button with data-id, the id of a
+  book of _data/books.yaml. The pages of each book wait in a <template>.
+  The last page links to the page of the book, if it has one (url) and this
+  is not that page.
+*}
+<dialog class="preview" id="preview" aria-labelledby="preview-title">
+  <div class="preview-book">
+    <div class="preview-page" id="preview-page"></div>
+    <div class="preview-flip" aria-hidden="true"></div>
+  </div>
+  <div class="preview-nav">
+    <button class="round-btn" id="preview-prev" type="button" aria-label="Pagina precedente">‹</button>
+    <span id="preview-count" aria-live="polite"></span>
+    <button class="round-btn" id="preview-next" type="button" aria-label="Pagina successiva" autofocus>›</button>
+  </div>
+  <button class="btn btn-ghost preview-close" id="preview-close" type="button">Chiudi</button>
+</dialog>
+{{- range _, book := data.books }}
+<template id="preview-{{ book.id }}" data-cover="{{ book.cover }}">
+{{- range i, text := book.preview }}
+  <div class="preview-sheet">
+    <h2 id="preview-title">{{ book.title }}</h2>
+    <p>{{ text }}</p>
+{{- if i == len(book.preview) - 1 && book.url && book.url != replace(page.url, ".html", "", 1) }}
+    <p><a class="preview-more" href="{{ book.url }}">Vai alla pagina del libro</a></p>
+{{- end }}
+  </div>
+{{- end }}
+</template>
+{{- end }}

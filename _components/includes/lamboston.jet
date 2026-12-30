@@ -1,46 +1,101 @@
-<div class="hero">
-  <div class="hero-text">
-    <p class="hero-eyebrow animation-eyebrow">La tana di</p>
-    <h1 class="hero-name animation-title">
-      lamboston
-    </h1>
-    <p class="hero-tagline animation-tagline">
-      ...nel fiero sguardo della tigre!
-    </p>
+{*
+  The body of the home (index.html): splash, header, shelf of books, About
+  and Diario. The menu comes from _data/menu.yaml, the books from
+  _data/books.yaml. home.js runs the splash and the shelf, preview.js the
+  preview dialog (preview.jet).
+  Without JavaScript the splash stays hidden and the shelf is a list that
+  scrolls sideways.
+*}
+<div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-name" hidden>
+  <p class="splash-name" id="splash-name">lamboston</p>
+  <div class="splash-hub">
+    <nav class="splash-nav" aria-label="Menu principale">
+      <ul>
+{{- range _, item := data.menu }}
+        <li><a href="{{ item.url }}">{{ item.label }}</a></li>
+{{- end }}
+      </ul>
+    </nav>
+    <button class="splash-enter" id="splash-enter" type="button" aria-label="Entra nel sito">
+      {* The same curve as $tiger-shape in _lamboston.scss, as a path. *}
+      <svg class="tiger-ring" viewBox="0 0 300 200" aria-hidden="true" focusable="false">
+        <path pathLength="100" d="M0 92A126 92 0 0 1 126 0A174 116 0 0 1 300 116A120 84 0 0 1 180 200A180 108 0 0 1 0 92Z"/>
+      </svg>
+      <span class="tiger-face"><img src="/assets/icons/tigrottone.png" alt="" width="500" height="500"></span>
+    </button>
   </div>
-
-  <div class="hero-visual">
-    <div class="avatar-wrapper animation-wrapper">
-      <img
-        src="/assets/icons/tigrottone.png"
-        alt="Un tigrotto di Sumatra che viene allattato artificialmente."
-        class="avatar-blob animation-blob" />
-      <div class="avatar-deco deco-1 animation-deco-1"></div>
-      <div class="avatar-deco deco-2 animation-deco-2"></div>
-    </div>
-  </div>
-
-  <nav class="scroll-hint" aria-label="Vai alla sezione">
-  <div class="scroll-links">
-    <a href="/">Home</a>
-    <a href="#">Chi sono</a>
-    <a href="#">Il mio diario</a>
-    <a href="#">I miei scritti</a>
-    <a href="#">Contatti</a>
-  </div>
-</nav>
+  <p class="splash-hint">Tocca la tigre per entrare</p>
 </div>
-<section class="lamb-content">
-  <div class="post-row">
-     <section class="post-left">
-      <div id="post">
-        <h1 class="section-title">Post di prova</h1>
-         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-         </p>
-       </div>
-      </section>
-     <aside class="post-right" id="elenco">
-       {* Empty for now; it will hold a small script that lists the posts. *}
-     </aside>
-  </div>
-</section>
+<script>
+  // Shows the splash before the first paint: once a visit, on / without a #hash. home.js does the rest.
+  try {
+    if (!location.hash && !sessionStorage.getItem('lamboston-splash-seen')) {
+      document.getElementById('splash').hidden = false;
+      document.body.classList.add('is-locked');
+    }
+  } catch (error) { /* no storage: no splash */ }
+</script>
+
+<header class="site-header">
+  <a class="brand" href="/" id="brand">
+    <span class="brand-logo tiger-face"><img src="/assets/icons/tigrottone.png" alt="" width="500" height="500"></span>
+    lamboston
+  </a>
+  <nav class="site-nav" aria-label="Menu">
+    <ul>
+{{- range _, item := data.menu }}
+      <li><a href="{{ item.url }}">{{ item.label }}</a></li>
+{{- end }}
+    </ul>
+  </nav>
+</header>
+
+<main id="main-content" tabindex="-1">
+  <section class="intro">
+    <h1>...nel fiero sguardo della tigre!</h1>
+    <p class="shelf-hint" hidden>Scorri lo scaffale. Tocca la copertina al centro per aprirla.</p>
+  </section>
+
+  <section class="shelf" id="storie" aria-labelledby="storie-title">
+    <h2 class="visually-hidden" id="storie-title">Storie</h2>
+    <ul class="shelf-track">
+{{- range i, book := data.books }}
+      <li>
+        <button class="cover" type="button" data-index="{{ i }}" data-id="{{ book.id }}"
+          data-title="{{ book.title }}" data-author="{{ book.author }}"
+          data-description="{{ book.description }}" data-url="{{ book.url }}"
+          aria-label="{{ book.title }}, di {{ book.author }}">
+          <img src="{{ book.cover }}" alt="" width="720" height="960">
+        </button>
+      </li>
+{{- end }}
+    </ul>
+    <div class="shelf-nav" hidden>
+      <button class="round-btn" id="shelf-prev" type="button" aria-label="Libro precedente">‹</button>
+      <span id="shelf-count"></span>
+      <button class="round-btn" id="shelf-next" type="button" aria-label="Libro successivo">›</button>
+    </div>
+{{- book := data.books[0] }}
+    <div class="shelf-now" aria-live="polite">
+      <h3 id="shelf-title">{{ book.title }}</h3>
+      <p><span id="shelf-author">{{ book.author }}</span>. <span id="shelf-description">{{ book.description }}</span></p>
+      <button class="btn" id="shelf-open" type="button" hidden>Apri l’anteprima</button>
+      <a class="shelf-more" id="shelf-more" href="{{ book.url }}"{{ if book.url == "" }} hidden{{ end }}>Vai alla pagina del libro</a>
+    </div>
+  </section>
+
+  <section class="den" id="about" aria-labelledby="about-title">
+    <div class="den-text">
+      <h2 id="about-title">About</h2>
+      <p>Qui andrà la presentazione di lamboston.</p>
+    </div>
+  </section>
+
+  <section class="den" id="diario" aria-labelledby="diario-title">
+    <div class="den-text">
+      <h2 id="diario-title">Diario</h2>
+      <p>Qui andranno le pagine più recenti del diario.</p>
+    </div>
+  </section>
+</main>
+{{ include "preview" }}

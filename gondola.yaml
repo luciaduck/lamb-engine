@@ -24,6 +24,7 @@ output:
   directory: _site
   passthrough:
     - assets/
+    - img/  # the pictures of the content repository (c/img/)
 
 default:
   layout: free

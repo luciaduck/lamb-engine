@@ -1,0 +1,32 @@
+{*
+  A deck of characters: one card for each page tagged with a book (the book
+  marianna finds tags: [marianna]), in the order of their file names. A
+  character of more books has one card only. Used by cover.jet and
+  trilogia.html, which set before including it:
+    deckBook     the id of the book, or ""
+    deckTrilogy  true for the characters of all the books of the trilogy
+  The picture is the page's image (front
+  matter), the link its URL without ".html".
+  Without JavaScript the cards are a plain list, front and back together;
+  deck.js turns them into a deck to drag and flip.
+*}
+<ul class="deck" id="deck" aria-label="Personaggi">
+{{- range _, character := fleet }}
+{{- inDeck := false }}
+{{- range _, b := data.books }}{{ if b.id == deckBook || (deckTrilogy && b.trilogy) }}{{ range _, tag := character.tags }}{{ if tag == b.id }}{{ inDeck = true }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- if inDeck }}
+  <li class="card">
+    <div class="card-inner">
+      <div class="card-side card-front">
+        <img src="{{ character.meta.image }}" alt="" width="190" height="540">
+        <b class="card-name">{{ character.title }}</b>
+      </div>
+      <div class="card-side card-back">
+        <b class="card-name">{{ character.title }}</b>
+        <a href="{{ replace(character.url, ".html", "", 1) }}">La sua pagina</a>
+      </div>
+    </div>
+  </li>
+{{- end }}
+{{- end }}
+</ul>

@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="it">
-{{ include "head" }}
-<body>
-  <main class="page-content" aria-label="Contenuto">
+---
+layout: base
+---
+{* The default layout of the site (default.layout): a page of text in a centered column. *}
+  <main class="page-content" id="main-content">
     <div class="wrapper">
 {{ copy|raw }}
     </div>
   </main>
-{{ include "footer" }}
-</body>
-</html>
