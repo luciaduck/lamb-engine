@@ -16,8 +16,7 @@ on:
 permissions:
   contents: read
 
-# One deployment at a time: a newer run waits for the current one to finish,
-# so the last content is always the one published.
+# One deployment at a time: a newer run waits for the current one to finish.
 concurrency:
   group: deploy
   cancel-in-progress: false

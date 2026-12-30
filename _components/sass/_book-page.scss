@@ -13,7 +13,7 @@ body {
 body > .back-link {
   padding: calc(.8rem + env(safe-area-inset-top, 0px)) 1.2rem .8rem;
   background: $tigers-end;
-  a { color: $tiger-display; }
+  a { color: $background-color; }
 }
 
 .book-cols {

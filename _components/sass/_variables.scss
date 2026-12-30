@@ -13,7 +13,8 @@ $hex-green-dark:     #1B3B2B; // headings on content-bg
 $hex-content-bg:     #F0E5DE; // clay: background of the text sections
 $hex-text-color:     #1C1E1B; // text on content-bg
 $hex-btn-color:      #C0521E; // rust: buttons (white text, 4.7:1); as text on clay only 3.8:1
-$hex-tiger-display:  #F06E00; // accents on tigers-end (5.98:1)
+$hex-tiger-display:  #F06E00; // logo and accents on tigers-end; not for text (APCA Lc 44.6)
+$hex-tiger-light:    #F59E54; // the motto on tigers-end (APCA Lc 60)
 
 // ── Book pages (the colors of the Marianna cover; a page can change paper, see cover.jet) ──
 $hex-paper:          #F3E4C4;
@@ -32,6 +33,7 @@ $hex-sage:           #5F6B46; // secondary text on paper (4.54:1)
   --text-color:       #{$hex-text-color};
   --btn-color:        #{$hex-btn-color};
   --tiger-display:    #{$hex-tiger-display};
+  --tiger-light:      #{$hex-tiger-light};
   --surface:          #{$hex-paper-light}; // code, quotes
   --link-color:       #{$hex-green-dark};  // links on content-bg (9.9:1)
   --hairline:         #{$hex-sage};
@@ -61,6 +63,7 @@ $background-color: var(--background-color);
 $text-color:       var(--text-color);
 $btn-color:        var(--btn-color);
 $tiger-display:    var(--tiger-display);
+$tiger-light:      var(--tiger-light);
 $surface:          var(--surface);
 $link-color:       var(--link-color);
 $hairline:         var(--hairline);

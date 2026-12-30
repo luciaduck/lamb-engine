@@ -98,7 +98,7 @@ $tiger-shape: 42% 58% 40% 60% / 46% 58% 42% 54%;
 // size is the column's width (without its padding) / 16.8, a little to spare.
 .intro h1 {
   margin: 0 0 .8rem;
-  color: $tiger-display;
+  color: $tiger-light;
   font: 400 min((100vw - 2.8rem) / 16.8, 3.4rem)/1.2 $font-brand;
 }
 .intro p { margin: 0; }
@@ -193,7 +193,7 @@ $tiger-shape: 42% 58% 40% 60% / 46% 58% 42% 54%;
 
   h3 {
     margin: 0;
-    color: $tiger-display;
+    color: $background-color;
     font-size: 1.6rem;
     line-height: 1.3;
   }
