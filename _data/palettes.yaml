@@ -1,0 +1,4 @@
+# The names a page can write in its front matter key palette (data.palettes):
+# the ones in _components/sass/_palettes.scss, where the colors are. Any other
+# name stops the build (base.jet).
+- marianna

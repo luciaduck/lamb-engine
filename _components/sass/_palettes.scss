@@ -1,0 +1,121 @@
+// The palettes of the book pages. A page picks one with one front matter key:
+//   palette: marianna
+// To add one: a block in $palettes here, and its name in _data/palettes.yaml.
+//
+// Every build checks each palette's contrast and stops at a bad one: APCA
+// Bronze (Lc 75 for text, 60 for the rest) and WCAG 2 AA (4.5:1).
+// Background: APCA.md, in the folder above this repository.
+@use "sass:color";
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+
+// paper        the page
+// paper-light  cards, quotes, code
+// paper-dark   scrollbar track
+// ink          text
+// heading      headings, links, buttons
+// on-heading   text on a heading-colored button
+// muted        the author's name, the bar of the quotes
+// accent       the line under the headings (decoration, not checked)
+// shadow       under covers and cards (decoration, not checked)
+$palettes: (
+  // The default: also for a page without the key.
+  "marianna": (
+    paper:       #F3E4C4,
+    paper-light: #FBF1DA,
+    paper-dark:  #E4CFA4,
+    ink:         #2B2320,
+    heading:     #9C2F14,
+    on-heading:  #FFFFFF,
+    muted:       #5F6B46,
+    accent:      #F06E00,
+    shadow:      #2B232055,
+  ),
+);
+
+$default: map.get($palettes, "marianna");
+
+// Writes a palette as CSS custom properties: --paper, --ink, …
+@mixin properties($palette) {
+  @each $role, $value in $palette {
+    --#{$role}: #{$value};
+  }
+}
+
+// ─── Contrast ─────────────────────────────────────────────────────────────
+
+// Σ of the channels to the power of 2.4, as APCA wants it.
+@function -apca-y($color) {
+  $y: 0;
+  @each $channel, $weight in ("red": .2126729, "green": .7151522, "blue": .0721750) {
+    $y: $y + $weight * math.pow(math.div(color.channel($color, $channel, $space: rgb), 255), 2.4);
+  }
+  @if $y > .022 { @return $y; }
+  @return $y + math.pow(.022 - $y, 1.414);
+}
+
+// APCA 0.1.9 (apca-w3), without the sign: lc(text, background).
+@function lc($text, $background) {
+  $t: -apca-y($text);
+  $b: -apca-y($background);
+  $raw: (math.pow($t, .62) - math.pow($b, .65)) * 1.14;
+  @if $b > $t { $raw: (math.pow($b, .56) - math.pow($t, .57)) * 1.14; }
+  @if $raw < .1 { @return 0; }
+  @return ($raw - .027) * 100;
+}
+
+@function -luminance($color) {
+  $y: 0;
+  @each $channel, $weight in ("red": .2126, "green": .7152, "blue": .0722) {
+    $c: math.div(color.channel($color, $channel, $space: rgb), 255);
+    @if $c <= .04045 { $c: math.div($c, 12.92); }
+    @else { $c: math.pow(math.div($c + .055, 1.055), 2.4); }
+    $y: $y + $weight * $c;
+  }
+  @return $y;
+}
+
+// WCAG 2 contrast ratio.
+@function ratio($a, $b) {
+  $x: -luminance($a) + .05;
+  $y: -luminance($b) + .05;
+  @return math.div(math.max($x, $y), math.min($x, $y));
+}
+
+@function -round($n) { @return math.div(math.round($n * 100), 100); }
+
+$-roles: paper, paper-light, paper-dark, ink, heading, on-heading, muted, accent, shadow;
+
+// text, background, minimum Lc
+$-pairs: (
+  (ink, paper, 75),
+  (ink, paper-light, 75),
+  (heading, paper, 60),
+  (heading, paper-light, 60),
+  (muted, paper, 60),
+  (muted, paper-light, 60),
+  (on-heading, heading, 60),
+);
+
+@each $name, $palette in $palettes {
+  @each $role in $-roles {
+    @if meta.type-of(map.get($palette, $role)) != "color" {
+      @error 'palette "#{$name}": #{$role} is missing or is not a color';
+    }
+  }
+  @each $pair in $-pairs {
+    $text: list.nth($pair, 1);
+    $background: list.nth($pair, 2);
+    $minimum: list.nth($pair, 3);
+    $a: map.get($palette, $text);
+    $b: map.get($palette, $background);
+    @if lc($a, $b) < $minimum {
+      @error 'palette "#{$name}": #{$text} #{$a} on #{$background} #{$b} has APCA Lc #{-round(lc($a, $b))}, the minimum is #{$minimum}';
+    }
+    @if ratio($a, $b) < 4.5 {
+      @error 'palette "#{$name}": #{$text} #{$a} on #{$background} #{$b} has WCAG contrast #{-round(ratio($a, $b))}:1, the minimum is 4.5:1';
+    }
+  }
+}

@@ -2,15 +2,15 @@ name: Build and deploy
 
 # Builds the site and publishes _site/ alone on the branch "main" of the
 # private repository luciaduck/tigersend, for Cloudflare Pages to serve.
-# The content comes from the branch "content" of tigersend, where the content
-# repository sends it (.github/content-repo/send-content.yaml). It is copied
-# only on this throwaway machine and never committed to this repository.
+# The content is c/ of the private content repository, read with a read-only
+# deploy key. It is copied only on this throwaway machine and never committed
+# to this repository. a/ (documents) and b/ (drafts) are never checked out.
 
 on:
   push:
     branches: [main]
-  # By hand, and by the content repository after it updates the branch
-  # "content" (.github/content-repo/send-content.yaml).
+  # By hand, and by the content repository after a push to c/
+  # (.github/content-repo/send-content.yaml).
   workflow_dispatch:
 
 permissions:
@@ -31,26 +31,47 @@ jobs:
       # Not npm's sass: it has no --embedded mode, which Gondola needs.
       SASS_VERSION: 1.106.1
       SASS_SHA256_LINUX: ad99cccb90de4ad2926e03e32d819c83baf32c3dbff56da92df0eed10e604d60
+      CONTENT_REPOSITORY: lamboston/nelfierosguardodellatigre
       SITE_REPOSITORY: luciaduck/tigersend
       SITE_BRANCH: main
-      CONTENT_BRANCH: content
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Made before the content arrives: check-site.sh compares the built site
+      # with it, to tell this repository's files from the content's.
+      - name: Keep a clean copy of this repository
+        run: |
+          mkdir "$RUNNER_TEMP/clean"
+          tar --create --exclude=./.git . | tar --extract --directory "$RUNNER_TEMP/clean"
 
       # The directory starts with "_", so Gondola never reads it.
       - name: Check out the content
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ env.SITE_REPOSITORY }}
-          ref: ${{ env.CONTENT_BRANCH }}
-          ssh-key: ${{ secrets.TIGERSEND_DEPLOY_KEY }}
+          repository: ${{ env.CONTENT_REPOSITORY }}
+          ref: main
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
           persist-credentials: false
           sparse-checkout: c
           path: _content-repo
 
+      # Filtered in a temporary directory first.
       - name: Copy the content into the project root
         run: |
-          bash .github/scripts/copy-content.sh _content-repo/c
+          content="$RUNNER_TEMP/content"
+          cp -a _content-repo/c "$content"
+          # Keep only content: drop hidden files and folders (such as .github),
+          # JavaScript and TypeScript, Gondola's configuration and .squero files.
+          while IFS= read -r -d '' path; do
+            printf '::warning title=Content file ignored::%q\n' "${path#"$content"/}"
+            rm -rf -- "$path"
+          done < <(find "$content" -mindepth 1 \( -name '.*' \
+              -o -iname '*.js' -o -iname '*.mjs' -o -iname '*.cjs' -o -iname '*.ts' \
+              -o -iname 'gondola.yaml' -o -iname 'gondola.yml' \
+              -o -iname '*.squero' \) -prune -print0)
+          bash .github/scripts/copy-content.sh "$content"
           echo "CONTENT_SHA=$(git -C _content-repo rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -79,6 +100,11 @@ jobs:
           gondola --version
           sass --version
           gondola ride
+
+      # Before the step that holds the write key. The script comes from the
+      # clean copy, which the content cannot change.
+      - name: Check the built site
+        run: bash "$RUNNER_TEMP/clean/.github/scripts/check-site.sh" "$RUNNER_TEMP/clean" _site
 
       # The branch holds one commit, the latest build, replaced on every run:
       # the history of the site lives here and in the content repository.

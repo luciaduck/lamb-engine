@@ -5,6 +5,9 @@
 // These variables do not work with `darken(), lighten(), mix(), rgba()`,
 // because they hold var(--…). Use color-mix() instead.
 
+@use "sass:map";
+@use "palettes";
+
 // ─── 1. Palette ───────────────────────────────────────────────────────────
 
 // ── Site ──
@@ -16,13 +19,7 @@ $hex-btn-color:      #C0521E; // rust: buttons (white text, 4.7:1); as text on c
 $hex-tiger-display:  #F06E00; // logo and accents on tigers-end; not for text (APCA Lc 44.6)
 $hex-tiger-light:    #F59E54; // the motto on tigers-end (APCA Lc 60)
 
-// ── Book pages (the colors of the Marianna cover; a page can change paper, see cover.jet) ──
-$hex-paper:          #F3E4C4;
-$hex-paper-light:    #FBF1DA; // cards and quotes on paper
-$hex-paper-dark:     #E4CFA4; // scrollbar track
-$hex-brick:          #9C2F14; // headings and buttons on paper (5.9:1)
-$hex-ink:            #2B2320; // text on paper
-$hex-sage:           #5F6B46; // secondary text on paper (4.54:1)
+// The book pages have their own palettes: _palettes.scss.
 
 // ─── 2. Engine ────────────────────────────────────────────────────────────
 
@@ -34,17 +31,12 @@ $hex-sage:           #5F6B46; // secondary text on paper (4.54:1)
   --btn-color:        #{$hex-btn-color};
   --tiger-display:    #{$hex-tiger-display};
   --tiger-light:      #{$hex-tiger-light};
-  --surface:          #{$hex-paper-light}; // code, quotes
+  --surface:          #{map.get(palettes.$default, paper-light)}; // code, quotes
   --link-color:       #{$hex-green-dark};  // links on content-bg (9.9:1)
-  --hairline:         #{$hex-sage};
-  --surface-alt:      #{color-mix(in srgb, $hex-content-bg 70%, $hex-paper)};
+  --hairline:         #{map.get(palettes.$default, muted)};
+  --surface-alt:      #{color-mix(in srgb, $hex-content-bg 70%, map.get(palettes.$default, paper))};
 
-  --paper:            #{$hex-paper};
-  --paper-light:      #{$hex-paper-light};
-  --paper-dark:       #{$hex-paper-dark};
-  --brick:            #{$hex-brick};
-  --ink:              #{$hex-ink};
-  --sage:             #{$hex-sage};
+  @include palettes.properties(palettes.$default);
 }
 
 // No dark theme is designed yet (the colors belong to Lucia). The site is
@@ -69,17 +61,21 @@ $link-color:       var(--link-color);
 $hairline:         var(--hairline);
 $surface-alt:      var(--surface-alt);
 
+// Book pages: the page's palette.
 $paper:       var(--paper);
 $paper-light: var(--paper-light);
 $paper-dark:  var(--paper-dark);
-$brick:       var(--brick);
 $ink:         var(--ink);
-$sage:        var(--sage);
+$heading:     var(--heading);
+$on-heading:  var(--on-heading);
+$muted:       var(--muted);
+$accent:      var(--accent);
+$shadow:      var(--shadow);
 
 // ─── 4. Fixed values (they do not follow the theme) ───────────────────────
 
 $lh: 28px;
-$on-color: #FFFFFF; // text on btn-color and brick buttons
+$on-color: #FFFFFF; // text on btn-color
 
 // Fonts (self-hosted, see _fonts.scss)
 $font-display: 'Nunito', system-ui, sans-serif;      // headings, buttons (800)

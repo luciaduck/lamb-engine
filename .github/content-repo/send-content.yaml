@@ -2,17 +2,13 @@
 # Copy this file into the content repository (lamboston/nelfierosguardodellatigre)
 # as .github/workflows/send-content.yaml.
 #
-# It builds nothing. When c/ changes on main, it copies c/ to the branch
-# "content" of the private repository luciaduck/tigersend, then asks
-# luciaduck/lamb-engine to build and deploy the site, which reads the content
-# from there. This relay exists because deploy keys cannot be added to the
-# content repository, only secrets.
+# It builds nothing and copies nothing: when c/ changes on main, it asks
+# luciaduck/lamb-engine to build and deploy, and lamb-engine reads the content
+# from here. Changes to a/ (documents) and b/ (drafts) do not start it.
 #
-# Secrets of the content repository:
-#   TIGERSEND_DEPLOY_KEY  private half of tigersend's deploy key (write access)
+# Secret of the content repository:
 #   LAMB_DISPATCH_TOKEN   fine-grained token with access to luciaduck/lamb-engine
-#                         only and "Actions: Read and write" (enough to start
-#                         the build, with no access to the code)
+#                         only and "Actions: Read and write"
 
 name: Send the content to the site
 
@@ -22,55 +18,13 @@ on:
     paths: ["c/**"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-# A newer run waits for the current one, so the last content is the one sent.
-concurrency:
-  group: send-content
-  cancel-in-progress: false
+permissions: {}
 
 jobs:
   send:
     runs-on: ubuntu-latest
-    env:
-      SITE_REPOSITORY: luciaduck/tigersend
-      CONTENT_BRANCH: content
-      ENGINE_REPOSITORY: luciaduck/lamb-engine
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: c
-          persist-credentials: false
-          path: content-repo
-
-      # The branch holds one commit, the latest content, replaced on every run:
-      # the history of the content stays in this repository.
-      - name: Push c/ to the branch "content" of tigersend
-        env:
-          TIGERSEND_DEPLOY_KEY: ${{ secrets.TIGERSEND_DEPLOY_KEY }}
-        run: |
-          ssh_dir="$RUNNER_TEMP/tigersend-ssh"
-          mkdir -m 700 "$ssh_dir"
-          install -m 600 /dev/null "$ssh_dir/deploy_key"
-          printf '%s\n' "$TIGERSEND_DEPLOY_KEY" > "$ssh_dir/deploy_key"
-          # GitHub's host keys, read over HTTPS, so ssh can check whom it talks to.
-          curl --fail --silent --show-error https://api.github.com/meta \
-            | jq --raw-output '.ssh_keys[] | "github.com " + .' > "$ssh_dir/known_hosts"
-          export GIT_SSH_COMMAND="ssh -i $ssh_dir/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh_dir/known_hosts -o StrictHostKeyChecking=yes"
-
-          staging_dir="$RUNNER_TEMP/content-branch"
-          mkdir "$staging_dir"
-          cp -R content-repo/c "$staging_dir/c"
-          cd "$staging_dir"
-          git init --quiet --initial-branch "$CONTENT_BRANCH"
-          git add --all
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit --quiet --message "Content of nelfierosguardodellatigre ${GITHUB_SHA::7}"
-          git push --force --quiet "git@github.com:${SITE_REPOSITORY}.git" "HEAD:${CONTENT_BRANCH}"
-
       - name: Ask lamb-engine to build the site
         env:
           GH_TOKEN: ${{ secrets.LAMB_DISPATCH_TOKEN }}
-        run: gh api --method POST "repos/${ENGINE_REPOSITORY}/actions/workflows/deploy.yaml/dispatches" -f ref=main
+        run: gh api --method POST repos/luciaduck/lamb-engine/actions/workflows/deploy.yaml/dispatches -f ref=main

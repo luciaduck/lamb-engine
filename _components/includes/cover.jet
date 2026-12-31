@@ -2,7 +2,7 @@
 layout: base
 extra-css: [book.css]
 extra-js: [preview.js, deck.js]
-background: ""
+palette: ""
 says: []
 ---
 {*
@@ -14,8 +14,8 @@ says: []
     book        the id of the book in _data/books.yaml, which gives the title,
                 the author and the cover. Pages tagged with the same id
                 (tags: [id]) are the cards of the deck; no pages, no deck
-    background  the background color, in quotes ("#F3E4C4"), because # starts
-                a comment in YAML; without it, the default paper color
+    palette     the name of the page's colors (_data/palettes.yaml); without it,
+                the default ones, marianna
     says        the "Dicono di" cards, a list of title, text, source and,
                 if the source is a link, url; leave it out if there are none
   The text of the page is the presentation of the book.

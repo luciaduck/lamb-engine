@@ -1,8 +1,14 @@
-// The page of a book (cover.jet): paper, brick and sage with a tiger accent.
-// The page's front matter key background replaces the paper color. With the deck of characters
-// (deck.jet, deck.js). Used by book.scss.
+// The page of a book (cover.jet) and of the trilogy, with the deck of
+// characters (deck.jet, deck.js). Its colors are a palette of _palettes.scss,
+// picked by the front matter key palette (base.jet writes data-palette).
+// Used by book.scss.
 @use "variables" as *;
 @use "preview";
+@use "palettes";
+
+@each $name, $palette in palettes.$palettes {
+  [data-palette="#{$name}"] { @include palettes.properties($palette); }
+}
 
 body {
   background: $paper;
@@ -28,23 +34,36 @@ body > .back-link {
   .book-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+// What the shared styles color (h3 to h6, quotes, code, tables) follows the
+// palette too. Only inside the page: the preview keeps the site's colors.
+.book-page {
+  --green-dark:  #{$heading};
+  --text-color:  #{$ink};
+  --surface:     #{$paper-light};
+  --surface-alt: #{$paper-light};
+  --hairline:    #{$muted};
+  th { color: $on-heading; }
+}
+// :where() keeps this weaker than the links that have their own color.
+:where(.book-page) a { color: $heading; }
+
 .book-page {
   h1 {
     margin: 0;
-    color: $brick;
+    color: $heading;
     font: italic 800 2.6rem/1.05 $font-display;
   }
   h2 {
     margin: 0 0 .8rem;
-    border-bottom: 3px solid $tiger-display;
-    color: $brick;
+    border-bottom: 3px solid $accent;
+    color: $heading;
     font: italic 800 1.7rem/1.4 $font-display;
   }
 }
 
 .book-author {
   margin: .3rem 0 1rem;
-  color: $sage;
+  color: $muted;
 }
 
 .book-hero { text-align: center; }
@@ -59,7 +78,7 @@ body > .back-link {
   border: 0;
   border-radius: 3px 9px 9px 3px;
   background: none;
-  box-shadow: -5px 0 0 $brick, 0 18px 30px #2b232055;
+  box-shadow: -5px 0 0 $heading, 0 18px 30px $shadow;
   overflow: hidden;
   cursor: pointer;
   &:disabled { cursor: default; }
@@ -96,10 +115,10 @@ body > .back-link {
   align-items: center;
   gap: .3rem;
   padding: .5rem;
-  border: 2px solid $brick;
+  border: 2px solid $heading;
   border-radius: 12px;
   background: $paper-light;
-  box-shadow: 0 6px 14px #2b232055;
+  box-shadow: 0 6px 14px $shadow;
   text-align: center;
 }
 
@@ -120,8 +139,8 @@ body > .back-link {
     z-index: 1; // above the turn button
     padding: .5rem 1rem;
     border-radius: 99px;
-    background: $brick;
-    color: $on-color;
+    background: $heading;
+    color: $on-heading;
     text-decoration: none;
   }
 }
@@ -184,10 +203,10 @@ body > .back-link {
   display: block;
   margin: auto;
   padding: .5rem 1.2rem;
-  border: 2px solid $brick;
+  border: 2px solid $heading;
   border-radius: 99px;
   background: none;
-  color: $brick;
+  color: $heading;
   font: 800 1rem $font-display;
   cursor: pointer;
 }
@@ -201,19 +220,19 @@ body > .back-link {
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scrollbar-color: $brick $paper-dark;
+  scrollbar-color: $heading $paper-dark;
 
   li {
     flex: 0 0 80%;
     margin: 0;
     padding: 1rem;
-    border-left: 4px solid $sage;
+    border-left: 4px solid $muted;
     background: $paper-light;
     scroll-snap-align: start;
   }
   p { margin: .3rem 0; }
   span {
-    color: $brick;
+    color: $heading;
     font-size: .85rem;
   }
   a { color: inherit; }
@@ -233,7 +252,7 @@ body > .back-link {
 
 .trilogy-book {
   display: block;
-  color: $brick;
+  color: $heading;
   font: 800 .9rem/1.3 $font-display;
   text-align: center;
   img {
@@ -243,7 +262,7 @@ body > .back-link {
     aspect-ratio: 3 / 4;
     margin-bottom: .5rem;
     border-radius: 3px 9px 9px 3px;
-    box-shadow: 0 6px 14px #2b232055;
+    box-shadow: 0 6px 14px $shadow;
     object-fit: cover;
   }
   // The book of this page.
@@ -253,7 +272,7 @@ body > .back-link {
 .trilogy-more {
   display: inline-block;
   padding: .5rem 0;
-  color: $brick;
+  color: $heading;
 }
 
 @media (prefers-reduced-motion: reduce) {

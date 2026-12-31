@@ -89,27 +89,34 @@ A fresh clone has no link and builds in place.
 The build runs here. `.github/workflows/deploy.yaml` runs on every push to
 `main`, and by hand ("Run workflow"); the content repository starts it the
 same way as by hand, through the API (`workflow_dispatch`).
-The private repository `luciaduck/tigersend` has two branches: `content` (a
-copy of the content) and `main` (the built site, for Cloudflare Pages).
+The private repository `luciaduck/tigersend` holds the built site on its
+branch `main`, for Cloudflare Pages.
+(Written 2026-12-31. Until Lucia pushes it, the old flow is online: the
+content passes through tigersend's branch `content`.)
 
-1. The content repository (`lamboston/nelfierosguardodellatigre`) cannot hold
-   deploy keys, only secrets. So its workflow, kept here as
-   `.github/content-repo/send-content.yaml` (not run here), copies its `c/` to
-   tigersend's branch `content` and then starts the build here.
-2. `deploy.yaml` checks out tigersend's `content` into `_content-repo/`, and
-   `.github/scripts/copy-content.sh` copies everything inside its `c/` into
-   the project root, which is Gondola's content directory: `c/racconti/x.md`
-   becomes `/racconti/x.html`. Directories are merged (`c/personaggi/` adds
-   its files to this repository's `personaggi/`). A file that exists on both
-   sides is not copied: this repository's file wins, and the run shows a
-   warning naming it. A name that is a file on one side and a directory on
-   the other stops the script, copying nothing.
-3. It installs Gondola (from source, pinned in `GONDOLA_VERSION`) and Dart Sass
+1. The content repository (`lamboston/nelfierosguardodellatigre`) only asks for
+   a build, when `c/` changes. Its workflow is kept here as
+   `.github/content-repo/send-content.yaml` (not run here).
+2. `deploy.yaml` checks out `c/` into `_content-repo/` with a read-only key;
+   `a/` (documents) and `b/` (drafts) are never checked out. It drops hidden
+   files, scripts, `gondola.yaml` and `.squero` files, with a warning.
+3. `.github/scripts/copy-content.sh` copies the result into the project root,
+   which is Gondola's content directory: `c/racconti/x.md` becomes
+   `/racconti/x.html`. Directories are merged (`c/personaggi/` adds its files
+   to this repository's `personaggi/`). A file that exists on both sides is
+   not copied: this repository's file wins, and the run shows a warning naming
+   it. A name that is a file on one side and a directory on the other stops
+   the script, copying nothing.
+4. It installs Gondola (from source, pinned in `GONDOLA_VERSION`) and Dart Sass
    (pinned, checksum-checked), and runs `gondola ride`.
-4. It force-pushes `_site/` alone, as a single commit, to tigersend's `main`.
+5. `.github/scripts/check-site.sh` stops the deployment if `_site/` has files
+   that only this repository may make (`_redirects`, `_headers`, `functions/`,
+   hidden files...): a content page can name any output file with `permalink`.
+   To add one, put it here and in `passthrough`.
+6. It force-pushes `_site/` alone, as a single commit, to tigersend.
 
-Both workflows use one deploy key of tigersend, with write access (secret
-`TIGERSEND_DEPLOY_KEY` in both repositories); the content repository also has
+Secrets here: `CONTENT_DEPLOY_KEY` (reads the content repository) and
+`TIGERSEND_DEPLOY_KEY` (writes to tigersend). The content repository has only
 `LAMB_DISPATCH_TOKEN` to start the build, a token limited to this repository
 with "Actions: Read and write" and no access to the code.
 
@@ -121,6 +128,12 @@ The root is the content directory on purpose: Gondola compiles Sass entry
 points only inside the content directory, so with the content in a
 subdirectory the stylesheets in `assets/styles/` would be dropped without an
 error (a known Gondola bug).
+
+The drafts have a preview of their own on the writer's computer: `b/` of the
+content repository is a small Gondola project, with a simplified copy of
+`base`, `free`, `page`, `book`, `diario` and `character`, the fonts, `note.js`,
+`alias.squero` and the compiled `main.css` and `note.css`. Nothing updates it:
+after a visible change to those files here, tell Lucia that the copy is old.
 
 Pages from `c/` get the default layout `free` unless they set `layout`.
 

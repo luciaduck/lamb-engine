@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Copies the site content (the c/ directory of the private content repository)
-# into the project root, which is Gondola's content directory (content: . in
-# gondola.yaml).
+# Copies the site content into the project root, which is Gondola's content
+# directory (content: . in gondola.yaml). In the deployment the content is a
+# temporary copy of c/ of the private content repository, already filtered
+# (deploy.yaml). For a local build it can be c/ itself.
 #
 # Directories are merged: c/personaggi/ adds its files to a personaggi/ that
 # this repository already has. A file that exists on both sides is not
@@ -9,11 +10,11 @@
 # a file on one side and a directory on the other stops the copy before
 # anything is copied.
 #
-# Usage: bash .github/scripts/copy-content.sh <path to c/>
+# Usage: bash .github/scripts/copy-content.sh <path to the content directory>
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then
-  echo "usage: $0 <path to the c/ directory of the content repository>" >&2
+  echo "usage: $0 <path to the content directory>" >&2
   exit 2
 fi
 content_dir=${1%/}
@@ -24,7 +25,8 @@ if [ ! -d "$content_dir" ]; then
   exit 1
 fi
 
-# Every entry of c/, at any depth, relative to c/ (such as personaggi/x.md).
+# Every entry of the content, at any depth, relative to its directory (such as
+# personaggi/x.md).
 entries=()
 while IFS= read -r -d '' entry; do
   entries+=("${entry#"$content_dir"/}")
