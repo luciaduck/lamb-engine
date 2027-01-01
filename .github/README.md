@@ -20,6 +20,22 @@ Templates are in Jet, styles in Sass, and the scripts are plain JavaScript.
 - Fonts are self-hosted.
 - Text colors are checked against APCA (Bronze level).
 
-## License
+## Licensing
 
-The code in this repo is under the [PolyForm Noncommercial License 1.0.0](../LICENSE).
+Different parts of this repo have different terms:
+
+| What | License |
+|---|---|
+| The code of the site | [PolyForm Noncommercial 1.0.0](../LICENSE) |
+| `.github/` (workflows and scripts) | [BSD 3-Clause](LICENSE) |
+| The fonts in `assets/fonts/` | SIL Open Font License 1.1: [Nunito](../assets/fonts/OFL-Nunito.txt), [Nunito Sans](../assets/fonts/OFL-NunitoSans.txt), [Finger Paint](../assets/fonts/OFL-FingerPaint.txt) |
+| The [Lucide](https://lucide.dev) icons in `_drafts/` | [ISC](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+
+### The literary content is not included
+
+This repo does not ship the stories, the book covers or the character pictures that you see on the website.
+They are protected by Italian copyright law (Law no. 633 of 22 April 1941), all rights reserved.
+They are **not free to use**, and none of the licenses above applies to them.
+
+The tiger mascot (`assets/icons/tigrottone.png`) is in this repo only because the site needs it.
+It is not free to use either: all rights are reserved to its copyright holder, and none of the licenses above applies to it.
