@@ -44,6 +44,13 @@
   }
 }
 
+.preview-excerpt p { margin: 0 0 .6rem; }
+.preview-continue { margin-top: .3rem; }
+.preview-read {
+  display: inline-block;
+  text-decoration: none;
+}
+
 // The link to the page of the book, on the last page.
 .preview-more {
   display: inline-block;

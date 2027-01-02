@@ -97,6 +97,13 @@ body > .back-link {
   font-style: italic;
 }
 
+// Without JavaScript, in place of the preview.
+.book-read {
+  display: inline-block;
+  color: $on-color;
+  text-decoration: none;
+}
+
 // ─── Deck ─────────────────────────────────
 // Without JavaScript: a grid of cards, front and back one under the other.
 .deck {

@@ -33,6 +33,20 @@ $palettes: (
     accent:      #F06E00,
     shadow:      #2B232055,
   ),
+  // The chapters and the indexes of every book (_chapter-page.scss): always
+  // this warm paper, whatever the palette of the book's page is. Not for the
+  // key palette, so it is not in _data/palettes.yaml.
+  "reading": (
+    paper:       #F3E4C4,
+    paper-light: #FBF1DA,
+    paper-dark:  #E4CFA4,
+    ink:         #2B2320,
+    heading:     #9C2F14,
+    on-heading:  #FFFFFF,
+    muted:       #5F6B46,
+    accent:      #F06E00,
+    shadow:      #2B232055,
+  ),
 );
 
 $default: map.get($palettes, "marianna");

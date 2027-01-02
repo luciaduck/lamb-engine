@@ -1,12 +1,11 @@
-// Cuts a chapter into pages, on screens as wide as a large vertical tablet or
-// narrower. On wider screens it does nothing, and the chapter scrolls.
+// Cuts a chapter into pages, on every screen.
 //
 //   <article class="post is-paginated">
-//     <div class="book-page">...</div>
-//     <div class="book-page">...</div>
+//     <div class="chapter-page">...</div>
+//     <div class="chapter-page">...</div>
 //   </article>
 //
-// The stylesheet decides how big a page is: .is-paginated .book-page needs a
+// The stylesheet decides how big a page is: .is-paginated .chapter-page needs a
 // height. Without one (or with room for less than MIN_LINES lines) the chapter
 // stays as it is and scrolls.
 //
@@ -14,14 +13,13 @@
 // keep working. The second half of a split element gets the class
 // "is-continued" (to leave out a first-line indent, a list marker...).
 //
-// The pages are made once and never again. Their height becomes a minimum
-// height: after a rotation, or with bigger text, a page grows and hides nothing.
+// The event "lamb:paginate", sent to the article, cuts the chapter again from
+// its original text: reader.js does it after a rotation and when the text size
+// changes. A page that is still too short scrolls, so nothing is hidden.
 //
 // When the pages are ready, the article sends the event "lamb:pages", with the
-// list of pages as detail.
+// list of pages as detail, or null if there is no room for pages.
 (() => {
-  // The widest vertical tablet: iPad Pro 13", 1032 px.
-  const SCREEN = '(max-width: 1032px)';
   // The longest wait for each of: fonts, pictures, notes.
   const MAX_WAIT = 3000;
   // The least room a page must have, and the fewest lines of a split
@@ -53,7 +51,7 @@
   const BLOCK = 'p, li, dt, dd, div, section, blockquote';
 
   const article = document.querySelector('article.post');
-  if (!article || !matchMedia(SCREEN).matches) return;
+  if (!article) return;
 
   // ── Waiting for what changes the measurements ─────────────────────────────
 
@@ -108,6 +106,8 @@
   // The space under the last paragraph would make a full page a little taller.
   function dropLastMargin(page) {
     let element = page.lastElementChild;
+    // Links that the stylesheet hides here take no room.
+    while (element && getComputedStyle(element).display === 'none') element = element.previousElementSibling;
     while (element && element.matches(BLOCK + ', ul, ol, dl, hr, pre, table, figure')) {
       element.style.marginBottom = '0';
       const style = getComputedStyle(element);
@@ -275,7 +275,9 @@
 
     function newPage() {
       page = document.createElement('div');
-      page.className = 'book-page';
+      page.className = 'chapter-page';
+      // No scrollbar while measuring: it would make the text narrower.
+      page.style.overflowY = 'hidden';
       article.append(page);
       pages.push(page);
     }
@@ -298,7 +300,6 @@
     newPage();
     const top = page.getBoundingClientRect().top + px(getComputedStyle(page).paddingTop);
     const room = limitOf(page) - top;
-    const height = page.getBoundingClientRect().height;
     if (room < MIN_LINES * lineHeightOf(article.querySelector('p') || article)) {
       page.remove();
       article.classList.remove('is-paginated');
@@ -340,7 +341,7 @@
           closePage();
         } else {
           // Alone on a page and still too tall (a picture, a table): the page
-          // grows, see the end of this function.
+          // scrolls.
           block.after(...notes);
           if (queue.length > 0) newPage();
         }
@@ -352,16 +353,21 @@
 
     for (const each of pages) {
       dropLastMargin(each);
-      each.style.boxSizing = 'border-box';
-      each.style.height = 'auto';
-      each.style.maxHeight = 'none';
-      each.style.minHeight = `${height}px`;
+      each.style.overflowY = '';
     }
     return pages;
   }
 
   Promise.all([fontsReady(), imagesReady(), notesReady()].map(atMost)).then(() => {
-    const pages = paginate();
-    if (pages) article.dispatchEvent(new CustomEvent('lamb:pages', { bubbles: true, detail: pages }));
+    // The notes are buttons by now. They need no listener, so copies work.
+    const original = article.cloneNode(true);
+    const cut = () => article.dispatchEvent(
+      new CustomEvent('lamb:pages', { bubbles: true, detail: paginate() }));
+    article.addEventListener('lamb:paginate', () => {
+      article.classList.remove('is-paginated');
+      article.replaceChildren(...original.cloneNode(true).childNodes);
+      cut();
+    });
+    cut();
   });
 })();

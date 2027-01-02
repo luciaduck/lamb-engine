@@ -67,6 +67,9 @@
           aria-label="{{ book.title }}, di {{ book.author }}">
           <img src="{{ book.cover }}" alt="" width="720" height="960">
         </button>
+{{- if book.url }}
+        <noscript><a class="cover" href="{{ book.url }}"><img src="{{ book.cover }}" alt="{{ book.title }}, di {{ book.author }}" width="720" height="960"></a></noscript>
+{{- end }}
       </li>
 {{- end }}
     </ul>
@@ -79,7 +82,7 @@
     <div class="shelf-now" aria-live="polite">
       <h3 id="shelf-title">{{ book.title }}</h3>
       <p><span id="shelf-author">{{ book.author }}</span>. <span id="shelf-description">{{ book.description }}</span></p>
-      <button class="btn" id="shelf-open" type="button" hidden>Apri l’anteprima</button>
+      <button class="btn" id="shelf-open" type="button" hidden>Apri il libro</button>
       <a class="shelf-more" id="shelf-more" href="{{ book.url }}"{{ if book.url == "" }} hidden{{ end }}>Vai alla pagina del libro</a>
     </div>
   </section>

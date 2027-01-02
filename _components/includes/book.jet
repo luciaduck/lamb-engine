@@ -1,7 +1,118 @@
 ---
-layout: free
+layout: base
+extra-css: [chapter.css]
+extra-js: [reader.js, paginate.js]
 ---
+{*
+  A chapter of a book (layout: book). paginate.js cuts it into pages, and
+  reader.js runs the two bars and the three panels below, which
+  _chapter-page.scss shows only then. Without JavaScript, or in a window too low
+  for a page, it is a page that scrolls.
+  Front matter of the page:
+    title    the title of the chapter
+    book     the id of the book in _data/books.yaml; an unknown one is accepted,
+             and the information panel then leaves the book out
+    chapter  optional: the number, shown as "Capitolo 6" above the title
+  The chapter ends with a link to the next one of the same folder, in the order
+  of the file names, as in the index (contents.jet). Where there are no bars, a
+  link to the index follows it.
+  The link "Indice" appears when the book has the key index in books.yaml.
+*}
+{{- entry := data.books[0] }}
+{{- found := false }}
+{{- if isset(book) }}{{ range _, b := data.books }}{{ if b.id == book }}{{ entry = b }}{{ found = true }}{{ end }}{{ end }}{{ end }}
+<header class="reader-bar reader-top">
+  <a class="reader-brand" href="{{ if found && entry.url }}{{ entry.url }}{{ else }}/{{ end }}">lamboston<span class="visually-hidden">: {{ if found && entry.url }}torna a {{ entry.title }}{{ else }}torna alla home{{ end }}</span></a>
+  <button class="reader-btn" type="button" data-panel="reader-info" aria-haspopup="dialog" aria-label="Informazioni">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>
+  </button>
+</header>
+<main class="page-content" id="main-content">
+  <div class="wrapper">
 <article class="post">
+{{- if isset(chapter) }}
+  <p class="chapter-number">Capitolo {{ chapter }}</p>
+{{- end }}
   <h1>{{ title }}</h1>
 {{ copy|raw }}
+{{- nextChapter := "" }}
+{{- nextTitle := "" }}
+{{- if isset(book) }}
+{{- folder := "/book/" + book + "/" }}
+{{- passed := false }}
+{{- done := false }}
+{{- range _, c := fleet }}{{ if !done && c.meta.layout == "book" && c.meta.book == book && hasPrefix(c.url, folder) }}
+{{- if passed }}{{ done = true }}{{ nextChapter = replace(c.url, ".html", "", 1) }}{{ nextTitle = c.title }}{{ end }}
+{{- if c.url == page.url }}{{ passed = true }}{{ end }}
+{{- end }}{{ end }}
+{{- end }}
+{{- if nextChapter != "" || (found && entry.index) }}
+  <p class="chapter-end">
+{{- if nextChapter != "" }}
+    <a class="next-chapter" href="{{ nextChapter }}">Capitolo successivo: {{ nextTitle }}</a>
+{{- end }}
+{{- if found && entry.index }}
+    <a class="chapter-index" href="{{ entry.index }}">Indice</a>
+{{- end }}
+  </p>
+{{- end }}
 </article>
+  </div>
+</main>
+<nav class="reader-bar reader-bottom" aria-label="Pagine del capitolo">
+  <button class="reader-btn" type="button" data-panel="reader-search" aria-haspopup="dialog" aria-label="Cerca nel capitolo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+  </button>
+  <button class="reader-btn" id="reader-prev" type="button" aria-label="Pagina precedente">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+  </button>
+  <span class="reader-count" id="reader-count" aria-hidden="true"></span>
+  <span class="visually-hidden" id="reader-status" aria-live="polite"></span>
+  <button class="reader-btn" id="reader-next" type="button" aria-label="Pagina successiva">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+  </button>
+  <button class="reader-btn" type="button" data-panel="reader-settings" aria-haspopup="dialog" aria-label="Dimensione del testo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+  </button>
+</nav>
+
+<dialog class="reader-panel" id="reader-info" aria-labelledby="reader-info-title">
+  <h2 id="reader-info-title">{{ if found }}{{ entry.title }}{{ else }}{{ title }}{{ end }}</h2>
+{{- if found }}
+  <p>{{ entry.author }}</p>
+  <p>{{ if isset(chapter) }}Capitolo {{ chapter }} – {{ end }}{{ title }}</p>
+{{- if entry.url || entry.index }}
+  <ul class="reader-links">
+{{- if entry.url }}
+    <li><a href="{{ entry.url }}">Pagina del libro</a></li>
+{{- end }}
+{{- if entry.index }}
+    <li><a href="{{ entry.index }}">Indice</a></li>
+{{- end }}
+  </ul>
+{{- end }}
+{{- end }}
+  <div class="reader-footer" id="reader-footer"></div>
+  <button class="btn" type="button" data-close>Chiudi</button>
+</dialog>
+
+<dialog class="reader-panel" id="reader-search" aria-labelledby="reader-search-title">
+  <h2 id="reader-search-title">Cerca nel capitolo</h2>
+  <form id="reader-form" role="search">
+    <label for="reader-query">Parole da cercare</label>
+    <input id="reader-query" type="search" autocomplete="off" enterkeyhint="search">
+  </form>
+  <p id="reader-found" aria-live="polite"></p>
+  <ol class="reader-results" id="reader-results"></ol>
+  <button class="btn" type="button" data-close>Chiudi</button>
+</dialog>
+
+<dialog class="reader-panel" id="reader-settings" aria-labelledby="reader-settings-title">
+  <h2 id="reader-settings-title">Dimensione del testo</h2>
+  <div class="reader-sizes">
+    <button class="btn" id="reader-smaller" type="button" aria-label="Testo più piccolo">A−</button>
+    <span id="reader-size" aria-live="polite"></span>
+    <button class="btn" id="reader-bigger" type="button" aria-label="Testo più grande">A+</button>
+  </div>
+  <button class="btn" type="button" data-close>Chiudi</button>
+</dialog>

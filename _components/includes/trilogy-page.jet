@@ -1,16 +1,19 @@
 ---
 layout: base
-title: La trilogia di Red Nose
 extra-css: [book.css]
 extra-js: [deck.js]
 ---
-{* The three books (trilogy.jet) and one deck with the characters of all of them. *}
+{*
+  The page of the trilogy (layout: trilogy-page, used by trilogia.md): the
+  presentation, which is the text of the page, the three books (trilogy.jet)
+  and one deck with the characters of all of them.
+*}
 <p class="back-link"><a href="/#storie">‹ lamboston</a></p>
 <main class="book-page" id="main-content">
   <div class="book-cols">
     <section class="book-wide">
       <h1>{{ title }}</h1>
-      <p>Qui andrà la presentazione della trilogia.</p>
+{{ copy|raw }}
     </section>
 {{- currentBook := "" }}
 {{ include "trilogy" }}

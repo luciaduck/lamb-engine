@@ -3,6 +3,8 @@ layout: base
 extra-css: [book.css]
 extra-js: [preview.js, deck.js]
 palette: ""
+preview-message: ""
+preview-opening: false
 says: []
 ---
 {*
@@ -16,9 +18,16 @@ says: []
                 (tags: [id]) are the cards of the deck; no pages, no deck
     palette     the name of the page's colors (_data/palettes.yaml); without it,
                 the default ones, marianna
+    preview-opening  true: the first page of the preview shows the page
+                book/<id>/preview.md of the content, all of it, instead of the
+                first words of chapter-01. Without that page, chapter-01 stays
+    preview-message  a short message on the last page of the preview, above
+                "Leggi il libro"; optional
     says        the "Dicono di" cards, a list of title, text, source and,
                 if the source is a link, url; leave it out if there are none
-  The text of the page is the presentation of the book.
+  The text of the page is the presentation of the book. The pages are .md, so
+  that it can be Markdown: they include presentazioni/<id>.md, which the writer
+  keeps in c/_components/includes/ of the content repository.
 *}
 {{- entry := data.books[0] }}
 {{- found := false }}
@@ -29,10 +38,13 @@ says: []
 <main class="book-page" id="main-content">
   <div class="book-cols">
     <section class="book-hero">
-      <button class="book-cover" type="button" data-id="{{ entry.id }}" aria-label="Apri l’anteprima di {{ entry.title }}" disabled>
+      <button class="book-cover" type="button" data-id="{{ entry.id }}" aria-label="Apri il libro: {{ entry.title }}" disabled>
         <img src="{{ entry.cover }}" alt="" width="720" height="960">
       </button>
-      <p class="book-tap" hidden>Tocca la copertina per l’anteprima</p>
+      <p class="book-tap" hidden>Apri il libro</p>
+{{- if entry.index }}
+      <noscript><p><a class="btn book-read" href="{{ entry.index }}">Leggi il libro</a></p></noscript>
+{{- end }}
     </section>
 
     <section>

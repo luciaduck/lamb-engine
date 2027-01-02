@@ -2,8 +2,9 @@
 layout: cover
 title: Marianna Poèsia
 book: marianna
+preview-message: "Messaggio segnaposto."
 palette: marianna
-# Placeholders, like the text below.
+# Placeholders.
 says:
   - title: Recensione
     text: Qui un estratto di recensione, con la sua fonte.
@@ -15,4 +16,4 @@ says:
     text: Qui luoghi, foto o materiali del libro.
     source: Link da inserire
 ---
-<p>Qui andrà la presentazione del libro.</p>
+{{ if !includeIfExists("presentazioni/" + book + ".md") }}Qui andrà la presentazione del libro.{{ end }}

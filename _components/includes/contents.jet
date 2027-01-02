@@ -1,0 +1,27 @@
+---
+layout: base
+extra-css: [chapter.css, book.css]
+palette: ""
+---
+{*
+  The index of a book (layout: contents), at /book/<id>/: the list of its
+  chapters, made by itself. A chapter is a page of the folder book/<id>/ with
+  layout: book and book: <id>, in the order of the file names.
+  Front matter of the page: title, and book, the id in _data/books.yaml.
+*}
+{{- entry := data.books[0] }}
+{{- found := false }}
+{{- range _, b := data.books }}{{ if b.id == book }}{{ entry = b }}{{ found = true }}{{ end }}{{ end }}
+{* No such template: this stops the build with an error that names the wrong id. *}
+{{- if !found }}{{ include "no book in _data/books.yaml has the id " + book }}{{ end }}
+{{- folder := "/book/" + book + "/" }}
+<p class="back-link"><a href="{{ entry.url }}">‹ {{ entry.title }}</a></p>
+<main class="book-page contents" id="main-content">
+  <h1>Indice</h1>
+  <p class="book-author">{{ entry.title }}</p>
+  <ul class="contents-list">
+{{- range _, c := fleet }}{{ if c.meta.layout == "book" && c.meta.book == book && hasPrefix(c.url, folder) }}
+    <li><a href="{{ replace(c.url, ".html", "", 1) }}">{{ if c.meta.chapter }}<span class="contents-number">Capitolo {{ c.meta.chapter }}</span> {{ end }}{{ c.title }}</a></li>
+{{- end }}{{ end }}
+  </ul>
+</main>

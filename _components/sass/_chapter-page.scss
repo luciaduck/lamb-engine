@@ -1,0 +1,309 @@
+// A chapter of a book (book.jet) cut into pages: two bars, the pages side by
+// side between them, and the panels. Used by chapter.scss.
+// Everything depends on .is-paginated, the class that paginate.js puts on the
+// article: without it the chapter is a normal page that scrolls.
+@use "sass:map";
+@use "variables" as *;
+@use "palettes";
+
+.reader-bar,
+.chapter-number { display: none; }
+
+// The links at the end, on every screen.
+.chapter-end {
+  margin-top: 1.5em;
+  font: 800 1em/1.4 $font-display;
+  a {
+    display: block;
+    width: fit-content;
+    padding: .5rem 0;
+  }
+}
+
+// ─── The colors ───────────────────────────
+// The same for every book, also before the pages are ready.
+body {
+  @include palettes.properties(map.get(palettes.$palettes, "reading"));
+  // What the shared styles color follows them, as in _book-page.scss.
+  --green-dark:  #{$heading};
+  --link-color:  #{$heading};
+  --text-color:  #{$ink};
+  --surface:     #{$paper-light};
+  --surface-alt: #{$paper-light};
+  --hairline:    #{$muted};
+
+  background: $paper;
+  color: $ink;
+  th { color: $on-heading; }
+}
+
+// ─── The screen ───────────────────────────
+body:has(.is-paginated) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+
+  .reader-bar { display: flex; }
+  .minimal-footer { display: none; } // reader.js moves its text into the panel
+  .page-content {
+    flex: 1;
+    min-height: 0;
+  }
+  .wrapper {
+    max-width: none;
+    height: 100%;
+    padding: 0;
+  }
+}
+
+// ─── The pages ────────────────────────────
+.post.is-paginated {
+  display: flex;
+  height: 100%;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  font-size: calc(18px * var(--reader-scale, 1));
+  line-height: 1.55;
+
+  .chapter-page {
+    flex: 0 0 100%;
+    min-width: 0;
+    height: 100%;
+    // The text keeps a readable width on a tablet.
+    padding: 1.5rem max(1.3rem, calc(50% - 18em));
+    overflow: hidden auto; // for a page that is taller: a picture, a rotation
+    overflow-wrap: break-word;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .chapter-page > :first-child { margin-top: 0; }
+
+  h1, h2, h3, h4, h5, h6 {
+    margin: 1.2em 0 .6em;
+    line-height: 1.2;
+  }
+  p { margin: 0 0 1em; }
+
+  .chapter-number {
+    display: block;
+    margin: 0;
+    color: $muted;
+    font: 800 1em/1.55 $font-display;
+  }
+  .chapter-number + h1 { margin-top: .2em; }
+
+  .chapter-end { margin-top: 1.5em; }
+  // The index is in the information panel.
+  .chapter-index,
+  .chapter-end:not(:has(.next-chapter)) { display: none; }
+}
+
+::highlight(reader-search) {
+  background-color: $heading;
+  color: $on-heading;
+}
+
+// ─── The bars ─────────────────────────────
+.reader-bar {
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem;
+  // On a wide screen the buttons stay near the text.
+  padding: .3rem max(.8rem, calc(50% - 32rem));
+  background: $tigers-end;
+  color: $background-color;
+}
+.reader-top    { padding-top: calc(.3rem + env(safe-area-inset-top, 0px)); }
+.reader-bottom { padding-bottom: calc(.3rem + env(safe-area-inset-bottom, 0px)); }
+
+.reader-brand {
+  padding: .5rem .2rem;
+  color: $tiger-display;
+  font: 1.3rem/1.3 $font-brand;
+  text-decoration: none;
+}
+
+.reader-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  &[aria-disabled="true"] {
+    opacity: .4;
+    cursor: default;
+  }
+  // The ring of _site.scss is night inside, and the bars are night too.
+  &:focus-visible { outline-color: $background-color; }
+
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.reader-count {
+  min-width: 5.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+// ─── The panels ───────────────────────────
+.reader-panel {
+  width: min(92vw, 28rem);
+  max-height: 85vh;
+  padding: 1.3rem;
+  border: 2px solid $heading;
+  border-radius: 12px;
+  background: $paper-light;
+  color: $ink;
+  overflow: auto;
+  &::backdrop { background: color-mix(in srgb, $tigers-end 60%, transparent); }
+
+  h2 {
+    margin: 0 0 .8rem;
+    color: $heading;
+    line-height: 1.2;
+  }
+  p { margin: 0 0 .6rem; }
+  a { color: $heading; }
+  .btn {
+    min-width: 2.75rem;
+    background: $heading;
+    color: $on-heading;
+    &[aria-disabled="true"] {
+      opacity: .4;
+      cursor: default;
+    }
+  }
+}
+
+.reader-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  a {
+    display: inline-block;
+    padding: .5rem 0;
+    font: 800 1rem/1.3 $font-display;
+  }
+}
+
+.reader-footer {
+  margin-top: .8rem;
+  padding-top: .8rem;
+  border-top: 1px solid $muted;
+  font-size: .85rem;
+  line-height: 1.9;
+}
+
+#reader-query {
+  width: 100%;
+  margin: .3rem 0 .8rem;
+  padding: .6rem;
+  border: 2px solid $heading;
+  border-radius: 8px;
+  background: $paper;
+  color: $ink;
+  font: 1rem $font-text;
+}
+
+.reader-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    width: 100%;
+    padding: .6rem .2rem;
+    border: 0;
+    border-bottom: 1px solid $muted;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+  }
+  b {
+    display: block;
+    color: $heading;
+  }
+  mark {
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+}
+
+.reader-sizes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  .btn { margin: 0; }
+  span { min-width: 4rem; text-align: center; }
+}
+
+// ─── The index of a book (contents.jet) ───
+.contents {
+  max-width: 40rem;
+  margin: auto;
+  padding: 1.5rem 1.2rem 3rem;
+}
+.contents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li { border-bottom: 1px solid $muted; }
+  a {
+    display: block;
+    padding: .8rem 0;
+    font: 800 1.1rem/1.4 $font-display;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+.contents-number {
+  display: block;
+  color: $muted;
+  font-size: .9rem;
+}
+
+// On paper the pages go back to being one text.
+@media print {
+  body:has(.is-paginated) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    .reader-bar { display: none; }
+    .wrapper { height: auto; }
+  }
+  .post.is-paginated {
+    display: block;
+    height: auto;
+    overflow: visible;
+    .chapter-page {
+      height: auto;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+}

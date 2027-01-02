@@ -2,7 +2,7 @@
   A deck of characters: one card for each page tagged with a book (the book
   marianna finds tags: [marianna]), in the order of their file names. A
   character of more books has one card only. Used by cover.jet and
-  trilogia.html, which set before including it:
+  trilogy-page.jet, which set before including it:
     deckBook     the id of the book, or ""
     deckTrilogy  true for the characters of all the books of the trilogy
   The picture is the page's image (front

@@ -1,9 +1,15 @@
 {*
   The preview of a book: a modal dialog in which the cover opens and the
   pages turn. preview.js opens it for any button with data-id, the id of a
-  book of _data/books.yaml. The pages of each book wait in a <template>.
-  The last page links to the page of the book, if it has one (url) and this
-  is not that page.
+  book of _data/books.yaml. The pages of each book wait in a <template>:
+    1. the first words of chapter-01 of the book, which preview.js reads from
+       that page, or the whole page book/<id>/preview if the book's page has
+       preview-opening: true (cover.jet); left out if there is neither
+    2. the message of the book's page (front matter key preview-message, see
+       cover.jet), the link to the index, and the link to the page of the book,
+       if this is not that page
+  data-chapter keeps ".html", unlike the links: preview.js downloads it, and
+  gondola serve has no page at the address without it.
 *}
 <dialog class="preview" id="preview" aria-labelledby="preview-title">
   <div class="preview-book">
@@ -18,15 +24,41 @@
   <button class="btn btn-ghost preview-close" id="preview-close" type="button">Chiudi</button>
 </dialog>
 {{- range _, book := data.books }}
+{{- chapterUrl := "/book/" + book.id + "/chapter-01.html" }}
+{{- hasChapter := false }}
+{{- message := "" }}
+{{- opening := false }}
+{{- openingUrl := "/book/" + book.id + "/preview.html" }}
+{{- hasOpening := false }}
+{{- range _, p := fleet }}
+{{- if p.url == chapterUrl }}{{ hasChapter = true }}{{ end }}
+{{- if p.url == openingUrl }}{{ hasOpening = true }}{{ end }}
+{{- if p.meta.layout == "cover" && p.meta.book == book.id && p.meta.previewMessage }}{{ message = p.meta.previewMessage }}{{ end }}
+{{- if p.meta.layout == "cover" && p.meta.book == book.id && p.meta.previewOpening == true }}{{ opening = true }}{{ end }}
+{{- end }}
 <template id="preview-{{ book.id }}" data-cover="{{ book.cover }}">
-{{- range i, text := book.preview }}
+{{- if opening && hasOpening }}
+  <div class="preview-sheet" data-chapter="{{ openingUrl }}" data-whole>
+{{- else if hasChapter }}
+  <div class="preview-sheet" data-chapter="{{ chapterUrl }}">
+{{- end }}
+{{- if hasChapter || (opening && hasOpening) }}
+    <h2 id="preview-title">{{ book.title }}</h2>
+    <div class="preview-excerpt"></div>
+    <button class="btn preview-continue" type="button">Continua a leggere</button>
+  </div>
+{{- end }}
   <div class="preview-sheet">
     <h2 id="preview-title">{{ book.title }}</h2>
-    <p>{{ text }}</p>
-{{- if i == len(book.preview) - 1 && book.url && book.url != replace(page.url, ".html", "", 1) }}
+{{- if message != "" }}
+    <p>{{ message }}</p>
+{{- end }}
+{{- if book.index }}
+    <p><a class="btn preview-read" href="{{ book.index }}">Leggi il libro</a></p>
+{{- end }}
+{{- if book.url && book.url != replace(page.url, ".html", "", 1) }}
     <p><a class="preview-more" href="{{ book.url }}">Vai alla pagina del libro</a></p>
 {{- end }}
   </div>
-{{- end }}
 </template>
 {{- end }}

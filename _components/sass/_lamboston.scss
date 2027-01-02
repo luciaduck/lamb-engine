@@ -165,6 +165,11 @@ $tiger-shape: 42% 58% 40% 60% / 46% 58% 42% 54%;
   }
 }
 
+// Without JavaScript a link takes the place of the button (lamboston.jet).
+@media (scripting: none) {
+  button.cover { display: none; }
+}
+
 // The covers turn as they scroll past the middle, where the browser can.
 @supports (animation-timeline: view()) {
   .cover {
